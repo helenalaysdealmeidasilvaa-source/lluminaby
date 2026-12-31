@@ -118,6 +118,30 @@ export async function POST(request: Request) {
     slugify(body.slug || body.name) ||
     `produto-${Date.now().toString(36)}`;
 
+  const basePrice = Number(body.price);
+  const wantPromo = Boolean(body.promoActive);
+  const rawPromoPrice =
+    body.promoPrice !== undefined && body.promoPrice !== null
+      ? Number(body.promoPrice)
+      : null;
+
+  if (wantPromo) {
+    if (
+      rawPromoPrice === null ||
+      !Number.isFinite(rawPromoPrice) ||
+      rawPromoPrice <= 0 ||
+      rawPromoPrice >= basePrice
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'O preço promocional deve ser maior que R$ 0,00 e menor que o preço normal.',
+        },
+        { status: 400 }
+      );
+    }
+  }
+
   const { data: inserted, error } = await client
     .from('products')
     .insert({
@@ -132,6 +156,11 @@ export async function POST(request: Request) {
       brand_id: brandId,
       price: body.price,
       compare_at_price: body.compareAtPrice ?? null,
+      promo_active: wantPromo,
+      promo_price: wantPromo ? Number(rawPromoPrice!.toFixed(2)) : null,
+      promo_label: wantPromo
+        ? (body.promoLabel?.trim().slice(0, 24) || 'Oferta')
+        : null,
       stock: Math.max(0, Math.floor(Number(body.stock ?? 0))),
       low_stock_threshold: Math.max(
         0,
@@ -226,6 +255,63 @@ export async function PATCH(request: Request) {
   if (p.price !== undefined) updateObj.price = p.price;
   if (p.compareAtPrice !== undefined)
     updateObj.compare_at_price = p.compareAtPrice ?? null;
+  if (
+    p.promoActive !== undefined ||
+    p.promoPrice !== undefined ||
+    p.promoLabel !== undefined
+  ) {
+    const { data: existingProd } = await client
+      .from('products')
+      .select('price, promo_active, promo_price, promo_label')
+      .eq('id', body.id)
+      .maybeSingle();
+
+    const effectiveBase =
+      p.price !== undefined
+        ? Number(p.price)
+        : Number(existingProd?.price ?? 0);
+    const nextActive =
+      p.promoActive !== undefined
+        ? Boolean(p.promoActive)
+        : Boolean(existingProd?.promo_active);
+    const nextPromo =
+      p.promoPrice !== undefined
+        ? p.promoPrice !== null
+          ? Number(p.promoPrice)
+          : null
+        : existingProd?.promo_price !== null &&
+            existingProd?.promo_price !== undefined
+          ? Number(existingProd.promo_price)
+          : null;
+
+    if (nextActive) {
+      if (
+        nextPromo === null ||
+        !Number.isFinite(nextPromo) ||
+        nextPromo <= 0 ||
+        nextPromo >= effectiveBase
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'O preço promocional deve ser maior que R$ 0,00 e menor que o preço normal.',
+          },
+          { status: 400 }
+        );
+      }
+      updateObj.promo_active = true;
+      updateObj.promo_price = Number(nextPromo.toFixed(2));
+      if (p.promoLabel !== undefined) {
+        updateObj.promo_label = p.promoLabel?.trim().slice(0, 24) || 'Oferta';
+      } else if (!existingProd?.promo_label) {
+        updateObj.promo_label = 'Oferta';
+      }
+    } else {
+      updateObj.promo_active = false;
+      if (p.promoPrice === null) updateObj.promo_price = null;
+      if (p.promoLabel === null) updateObj.promo_label = null;
+    }
+  }
   if (p.stock !== undefined)
     updateObj.stock = Math.max(0, Math.floor(Number(p.stock)));
   if (p.lowStockThreshold !== undefined)

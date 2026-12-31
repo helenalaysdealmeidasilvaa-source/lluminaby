@@ -17,6 +17,7 @@ import {
   ProductFormPayload,
 } from '@/components/admin/ProductFormModal';
 import { cn, formatBRL, normalizeText } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 import { Product } from '@/types/lumina';
 
 function AdminProdutosContent() {
@@ -249,8 +250,33 @@ function AdminProdutosContent() {
                     <h2 className="mt-0.5 text-sm font-bold text-ink truncate">
                       {product.name}
                     </h2>
-                    <p className="text-xs text-ink-soft">
-                      Atual: <strong className="text-plum">{formatBRL(product.price)}</strong>
+                    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-ink-soft">
+                      {(() => {
+                        const pp = getEffectivePrice(product);
+                        if (pp.isOnSale) {
+                          return (
+                            <>
+                              <span className="line-through text-ink-soft/75 whitespace-nowrap tabular-nums">
+                                {formatBRL(pp.originalPrice)}
+                              </span>
+                              <strong className="text-rose-500 whitespace-nowrap tabular-nums">
+                                {formatBRL(pp.currentPrice)}
+                              </strong>
+                              <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-extrabold text-pearl whitespace-nowrap tabular-nums shrink-0">
+                                -{pp.discountPercent}%
+                              </span>
+                            </>
+                          );
+                        }
+                        return (
+                          <>
+                            Atual:{' '}
+                            <strong className="text-plum whitespace-nowrap tabular-nums">
+                              {formatBRL(product.price)}
+                            </strong>
+                          </>
+                        );
+                      })()}
                       {hasVariants ? ` · ${product.variants.length} tons` : ''}
                     </p>
                   </div>

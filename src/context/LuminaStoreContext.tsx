@@ -31,6 +31,7 @@ import {
   StoreSettings,
 } from '@/types/lumina';
 import { digitsOnly, generateOrderCode, normalizeText, slugify } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import {
   createAdminProductRemote,
@@ -188,6 +189,16 @@ interface LuminaStoreContextValue {
   deleteProduct: (productId: string) => void;
   duplicateProduct: (productId: string) => Product | null;
   adjustStock: (productId: string, variantId: string | null | undefined, nextStock: number) => void;
+  applyPromotions: (
+    updates: Array<{ productId: string; promoPrice: number; promoLabel: string | null }>,
+    apiPayload?: {
+      productIds: string[];
+      mode: 'percent' | 'fixed';
+      value: number;
+      promoLabel: string;
+    }
+  ) => Promise<{ ok: boolean; message?: string }>;
+  endPromotions: (productIds: string[]) => Promise<{ ok: boolean; message?: string }>;
 
   // Admin & Public: Reviews
   addReview: (review: Omit<Review, 'id' | 'createdAt' | 'status'> & { status?: ReviewStatus }) => Review;
@@ -467,7 +478,7 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
         return variant.priceOverride;
       }
     }
-    return product.price;
+    return getEffectivePrice(product).currentPrice;
   }, []);
 
   const getVariantLabel = useCallback((product: Product, variantId?: string | null): string | null => {
@@ -1061,6 +1072,117 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
     [products, supabaseEnabled, showToast]
   );
 
+  const applyPromotions = useCallback(
+    async (
+      updates: Array<{ productId: string; promoPrice: number; promoLabel: string | null }>,
+      apiPayload?: {
+        productIds: string[];
+        mode: 'percent' | 'fixed';
+        value: number;
+        promoLabel: string;
+      }
+    ): Promise<{ ok: boolean; message?: string }> => {
+      if (updates.length === 0) {
+        return { ok: false, message: 'Selecione ao menos 1 produto.' };
+      }
+
+      if (supabaseEnabled && apiPayload) {
+        try {
+          const res = await fetch('/api/admin/promotions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(apiPayload),
+          });
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            const msg = data.error || 'Não foi possível aplicar a promoção.';
+            showToast(msg, 'error');
+            return { ok: false, message: msg };
+          }
+        } catch {
+          const msg = 'Falha de conexão ao salvar promoção.';
+          showToast(msg, 'error');
+          return { ok: false, message: msg };
+        }
+      }
+
+      const map = new Map(updates.map((u) => [u.productId, u]));
+      setProducts((prev) =>
+        prev.map((product) => {
+          const match = map.get(product.id);
+          if (!match) return product;
+          if (match.promoPrice <= 0 || match.promoPrice >= product.price) {
+            return product;
+          }
+          return {
+            ...product,
+            promoActive: true,
+            promoPrice: Number(match.promoPrice.toFixed(2)),
+            promoLabel: match.promoLabel?.trim() || 'Oferta',
+          };
+        })
+      );
+
+      showToast(
+        updates.length === 1
+          ? 'Promoção ativada com sucesso!'
+          : `Promoção ativada em ${updates.length} produtos!`,
+        'success'
+      );
+      return { ok: true };
+    },
+    [supabaseEnabled, showToast]
+  );
+
+  const endPromotions = useCallback(
+    async (productIds: string[]): Promise<{ ok: boolean; message?: string }> => {
+      if (productIds.length === 0) return { ok: false };
+
+      if (supabaseEnabled) {
+        try {
+          const res = await fetch('/api/admin/promotions', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productIds }),
+          });
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            const msg = data.error || 'Não foi possível encerrar a promoção.';
+            showToast(msg, 'error');
+            return { ok: false, message: msg };
+          }
+        } catch {
+          const msg = 'Falha de conexão ao encerrar promoção.';
+          showToast(msg, 'error');
+          return { ok: false, message: msg };
+        }
+      }
+
+      const idSet = new Set(productIds);
+      setProducts((prev) =>
+        prev.map((product) =>
+          idSet.has(product.id)
+            ? {
+                ...product,
+                promoActive: false,
+                promoPrice: null,
+                promoLabel: null,
+              }
+            : product
+        )
+      );
+
+      showToast(
+        productIds.length === 1
+          ? 'Promoção encerrada. Preço original restaurado!'
+          : `${productIds.length} promoções encerradas!`,
+        'info'
+      );
+      return { ok: true };
+    },
+    [supabaseEnabled, showToast]
+  );
+
   // Reviews
   const addReview = useCallback(
     (input: Omit<Review, 'id' | 'createdAt' | 'status'> & { status?: ReviewStatus }): Review => {
@@ -1269,6 +1391,8 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
       deleteProduct,
       duplicateProduct,
       adjustStock,
+      applyPromotions,
+      endPromotions,
       addReview,
       updateReviewStatus,
       replyToReview,
@@ -1329,6 +1453,8 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
       deleteProduct,
       duplicateProduct,
       adjustStock,
+      applyPromotions,
+      endPromotions,
       addReview,
       updateReviewStatus,
       replyToReview,

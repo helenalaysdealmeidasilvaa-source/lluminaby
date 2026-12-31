@@ -45,6 +45,9 @@ export interface Product {
   careNotes?: string;
   price: number;
   compareAtPrice?: number | null;
+  promoPrice?: number | null;
+  promoActive?: boolean;
+  promoLabel?: string | null;
   stock: number;
   lowStockThreshold: number;
   badge?: 'Novo' | 'Favorito' | 'Promoção' | null;

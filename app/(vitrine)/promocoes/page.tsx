@@ -37,7 +37,7 @@ export default function PromocoesPage() {
               </h1>
             </div>
           }
-          subheading="Ofertas especiais ativas no momento. Use também o cupom LUMINA10 na sacola em pedidos a partir de R$ 50,00."
+          subheading="Ofertas especiais ativas no momento na LUMINÁ."
         />
       </Suspense>
     </div>

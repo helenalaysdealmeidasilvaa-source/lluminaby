@@ -21,6 +21,7 @@ import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { ProductCard } from '@/components/product/ProductCard';
 import { flyToBag } from '@/lib/flyToBag';
 import { cn, digitsOnly, formatBRL, formatDateBR, formatPublicAuthorName } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 
 interface ProductDetailViewProps {
   slug: string;
@@ -138,12 +139,11 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
     product.variants.length > 0 ? selectedVariantId : null;
   const availableStock = getAvailableStock(product, activeVariantId);
   const unitPrice = getUnitPrice(product, activeVariantId);
+  const pricing = getEffectivePrice(product);
+  const hasPromo =
+    pricing.isOnSale && unitPrice < pricing.originalPrice;
   const outOfStock = availableStock <= 0;
   const lowStock = !outOfStock && availableStock <= product.lowStockThreshold;
-  const hasPromo =
-    (typeof product.compareAtPrice === 'number' &&
-      product.compareAtPrice > unitPrice) ||
-    product.badge === 'Promoção';
   const pixPrice =
     storeSettings.pixDiscountPercent > 0
       ? unitPrice * (1 - storeSettings.pixDiscountPercent / 100)
@@ -435,19 +435,27 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
 
             {/* Preço e estoque */}
             <div className="lumina-card p-5 space-y-2">
-              {hasPromo &&
-                typeof product.compareAtPrice === 'number' &&
-                product.compareAtPrice > unitPrice && (
-                  <p className="text-sm font-semibold text-ink-soft/75 line-through">
-                    {formatBRL(product.compareAtPrice)}
-                  </p>
-                )}
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-3xl font-extrabold text-plum">
+              {hasPromo && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                    De {formatBRL(pricing.originalPrice)}
+                  </span>
+                  <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-[11px] font-extrabold text-pearl whitespace-nowrap tabular-nums shrink-0">
+                    -{pricing.discountPercent}%
+                  </span>
+                  {pricing.promoLabel && (
+                    <span className="rounded-full bg-rose-500/12 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-rose-500 whitespace-nowrap shrink-0">
+                      {pricing.promoLabel}
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-3xl font-extrabold text-plum whitespace-nowrap tabular-nums shrink-0">
                   {formatBRL(unitPrice)}
                 </span>
                 {pixPrice !== null && (
-                  <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success">
+                  <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success whitespace-nowrap tabular-nums shrink-0">
                     {formatBRL(pixPrice)} no Pix ({storeSettings.pixDiscountPercent}% OFF)
                   </span>
                 )}

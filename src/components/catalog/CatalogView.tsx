@@ -13,6 +13,7 @@ import { DEMO_CATEGORIES } from '@/data/demo-data';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { ProductCard } from '@/components/product/ProductCard';
 import { cn, formatBRL, normalizeText } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 
 type SortOption =
   | 'relevancia'
@@ -100,6 +101,11 @@ export function CatalogView({
     [products]
   );
 
+  const hasAnyActivePromo = useMemo(
+    () => activeProducts.some((p) => getEffectivePrice(p).isOnSale),
+    [activeProducts]
+  );
+
   // Médias de avaliação por produto (apenas aprovadas)
   const ratingsByProduct = useMemo(() => {
     const map: Record<string, { sum: number; count: number }> = {};
@@ -143,13 +149,11 @@ export function CatalogView({
       if (brand && normalizeText(p.brand) !== normalizeText(brand)) return false;
       if (onlyAvailable && p.stock <= 0) return false;
       if (onlyPromo) {
-        const isPromo =
-          (typeof p.compareAtPrice === 'number' && p.compareAtPrice > p.price) ||
-          p.badge === 'Promoção';
-        if (!isPromo) return false;
+        if (!getEffectivePrice(p).isOnSale) return false;
       }
-      if (minVal !== null && Number.isFinite(minVal) && p.price < minVal) return false;
-      if (maxVal !== null && Number.isFinite(maxVal) && p.price > maxVal) return false;
+      const effPrice = getEffectivePrice(p).currentPrice;
+      if (minVal !== null && Number.isFinite(minVal) && effPrice < minVal) return false;
+      if (maxVal !== null && Number.isFinite(maxVal) && effPrice > maxVal) return false;
       if (term) {
         const hay = normalizeText(
           `${p.name} ${p.brand} ${p.category} ${p.shortDescription}`
@@ -176,10 +180,16 @@ export function CatalogView({
         );
         break;
       case 'menor_preco':
-        sorted.sort((a, b) => a.price - b.price);
+        sorted.sort(
+          (a, b) =>
+            getEffectivePrice(a).currentPrice - getEffectivePrice(b).currentPrice
+        );
         break;
       case 'maior_preco':
-        sorted.sort((a, b) => b.price - a.price);
+        sorted.sort(
+          (a, b) =>
+            getEffectivePrice(b).currentPrice - getEffectivePrice(a).currentPrice
+        );
         break;
       case 'melhor_avaliacao':
         sorted.sort((a, b) => {
@@ -407,7 +417,7 @@ export function CatalogView({
           />
           <span>Apenas disponíveis</span>
         </label>
-        {!defaultPromoOnly && (
+        {!defaultPromoOnly && hasAnyActivePromo && (
           <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
             <input
               type="checkbox"
@@ -417,7 +427,7 @@ export function CatalogView({
               }
               className="h-4 w-4 accent-plum"
             />
-            <span>Apenas promoções</span>
+            <span>Promoções</span>
           </label>
         )}
       </div>
@@ -506,8 +516,8 @@ export function CatalogView({
                     {item.name}
                   </p>
                 </div>
-                <span className="text-xs font-extrabold text-plum shrink-0">
-                  {formatBRL(item.price)}
+                <span className="text-xs font-extrabold text-plum shrink-0 whitespace-nowrap tabular-nums">
+                  {formatBRL(getEffectivePrice(item).currentPrice)}
                 </span>
               </Link>
             ))}

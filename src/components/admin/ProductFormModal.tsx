@@ -66,6 +66,11 @@ export function ProductFormModal({
   const [compareAtPrice, setCompareAtPrice] = useState(
     product?.compareAtPrice ? String(product.compareAtPrice) : ''
   );
+  const [promoActive, setPromoActive] = useState(Boolean(product?.promoActive));
+  const [promoPrice, setPromoPrice] = useState(
+    product?.promoPrice ? String(product.promoPrice) : ''
+  );
+  const [promoLabel, setPromoLabel] = useState(product?.promoLabel ?? 'Oferta');
   const [stock, setStock] = useState(product ? String(product.stock) : '10');
   const [lowStockThreshold, setLowStockThreshold] = useState(
     product ? String(product.lowStockThreshold) : '3'
@@ -179,8 +184,25 @@ export function ProductFormModal({
       parsedCompareAt !== null &&
       (!Number.isFinite(parsedCompareAt) || parsedCompareAt <= 0)
     ) {
-      setError('Preço promocional inválido.');
+      setError('Preço antigo inválido.');
       return;
+    }
+
+    const parsedPromoPrice = promoPrice.trim()
+      ? Number(promoPrice.replace(',', '.'))
+      : null;
+    if (promoActive) {
+      if (
+        parsedPromoPrice === null ||
+        !Number.isFinite(parsedPromoPrice) ||
+        parsedPromoPrice <= 0 ||
+        parsedPromoPrice >= parsedPrice
+      ) {
+        setError(
+          'O preço promocional deve ser maior que R$ 0,00 e menor que o preço normal.'
+        );
+        return;
+      }
     }
 
     const cleanedVariants = variants
@@ -219,6 +241,12 @@ export function ProductFormModal({
         price: Number(parsedPrice.toFixed(2)),
         compareAtPrice:
           parsedCompareAt !== null ? Number(parsedCompareAt.toFixed(2)) : null,
+        promoActive,
+        promoPrice:
+          promoActive && parsedPromoPrice !== null
+            ? Number(parsedPromoPrice.toFixed(2))
+            : null,
+        promoLabel: promoActive ? promoLabel.trim().slice(0, 24) || 'Oferta' : null,
         stock: computedStock,
         lowStockThreshold: Math.max(0, Math.floor(Number(lowStockThreshold) || 0)),
         badge: badge === 'Nenhum' ? null : badge,
@@ -424,6 +452,78 @@ export function ProductFormModal({
                   className="h-11 w-full rounded-full bg-pearl px-3.5 text-sm text-ink lumina-border-rose focus:outline-none"
                 />
               </div>
+            </div>
+
+            {/* Promoção rápida */}
+            <div className="rounded-2xl border border-rose-500/20 bg-blush-50/60 p-4 space-y-3">
+              <label className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-plum cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={promoActive}
+                  onChange={(e) => setPromoActive(e.target.checked)}
+                  className="h-4 w-4 accent-plum"
+                />
+                Ativar promoção neste produto
+              </label>
+
+              {promoActive && (
+                <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                      Preço promo (R$) *
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={promoPrice}
+                      onChange={(e) => setPromoPrice(e.target.value)}
+                      placeholder="Ex: 24.90"
+                      className="h-10 w-full rounded-full bg-pearl px-3.5 text-sm font-bold text-plum lumina-border-rose focus:outline-none tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                      Selo curto
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={24}
+                      value={promoLabel}
+                      onChange={(e) => setPromoLabel(e.target.value)}
+                      placeholder="Oferta"
+                      className="h-10 w-full rounded-full bg-pearl px-3.5 text-xs text-ink lumina-border-rose focus:outline-none"
+                    />
+                  </div>
+                  <div className="text-xs font-bold text-ink-soft pb-2">
+                    {(() => {
+                      const base = Number(price.replace(',', '.'));
+                      const promo = Number(promoPrice.replace(',', '.'));
+                      if (
+                        Number.isFinite(base) &&
+                        Number.isFinite(promo) &&
+                        promo > 0 &&
+                        promo < base
+                      ) {
+                        const pct = Math.max(
+                          1,
+                          Math.round(((base - promo) / base) * 100)
+                        );
+                        return (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/12 px-3 py-1 text-rose-500 whitespace-nowrap tabular-nums">
+                            Desconto: -{pct}%
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="text-[11px] text-danger">
+                          Menor que R$ {price || '0'}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Textos */}

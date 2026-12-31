@@ -9,6 +9,7 @@ import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { useMotionEnabled } from '@/hooks/useMotionEnabled';
 import { flyToBag } from '@/lib/flyToBag';
 import { cn, formatBRL } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 import { NecessaireGroup, Product } from '@/types/lumina';
 
 if (typeof window !== 'undefined') {
@@ -809,7 +810,7 @@ export function NecessaireSection() {
                   {/* Mini-card flutuante no hover/toque */}
                   <div
                     className={cn(
-                      'absolute left-1/2 -bottom-3 z-30 w-[196px] -translate-x-1/2 translate-y-2 rounded-2xl bg-pearl/95 p-2.5 backdrop-blur-md lumina-shadow-lg lumina-border-rose transition-all duration-250',
+                      'absolute left-1/2 -bottom-3 z-30 w-[216px] -translate-x-1/2 translate-y-2 rounded-2xl bg-pearl/95 p-2.5 backdrop-blur-md lumina-shadow-lg lumina-border-rose transition-all duration-250',
                       isHovered
                         ? 'opacity-100 translate-y-0 pointer-events-auto'
                         : 'opacity-0 pointer-events-none'
@@ -823,9 +824,29 @@ export function NecessaireSection() {
                         <p className="truncate text-[11px] font-bold text-ink group-hover/link:text-rose-500">
                           {product.name}
                         </p>
-                        <p className="text-xs font-extrabold text-plum">
-                          {formatBRL(product.price)}
-                        </p>
+                        {(() => {
+                          const np = getEffectivePrice(product);
+                          if (!np.isOnSale) {
+                            return (
+                              <p className="text-xs font-extrabold text-plum whitespace-nowrap tabular-nums">
+                                {formatBRL(np.currentPrice)}
+                              </p>
+                            );
+                          }
+                          return (
+                            <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                              <span className="text-[10px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                                {formatBRL(np.originalPrice)}
+                              </span>
+                              <span className="text-xs font-extrabold text-plum whitespace-nowrap tabular-nums shrink-0">
+                                {formatBRL(np.currentPrice)}
+                              </span>
+                              <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-extrabold text-pearl whitespace-nowrap tabular-nums shrink-0">
+                                -{np.discountPercent}%
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </Link>
                       <button
                         type="button"
@@ -1032,10 +1053,64 @@ export function NecessaireSection() {
           </button>
         </div>
 
-        {/* Rodapé discreto da seção */}
-        <div className="relative z-20 mt-4 flex items-center justify-between gap-4 text-[11px] font-semibold text-ink-soft lg:mt-14">
-          <span>Passe o mouse nas letras do título e nos produtos para interagir.</span>
-          <span className="hidden sm:inline">Clique na nécessaire para agitar ✨</span>
+        {/* Resumo do kit + Rodapé discreto da seção */}
+        <div className="relative z-20 mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:mt-14">
+          {(() => {
+            const availableKit = categoryProducts.filter((p) => p.stock > 0);
+            const kitTotal = availableKit.reduce(
+              (sum, p) => sum + getEffectivePrice(p).currentPrice,
+              0
+            );
+            const kitOriginal = availableKit.reduce(
+              (sum, p) => sum + getEffectivePrice(p).originalPrice,
+              0
+            );
+            const kitSavings = Math.max(0, Number((kitOriginal - kitTotal).toFixed(2)));
+            if (availableKit.length === 0) return null;
+            return (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-pearl/88 px-3.5 py-2.5 backdrop-blur-md lumina-border-rose-soft">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                      Kit {activeCat.label}:
+                    </span>
+                    {kitSavings > 0 && (
+                      <span className="text-[11px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                        {formatBRL(kitOriginal)}
+                      </span>
+                    )}
+                    <span className="text-sm font-extrabold text-plum whitespace-nowrap tabular-nums shrink-0">
+                      {formatBRL(kitTotal)}
+                    </span>
+                  </div>
+                  {kitSavings > 0 && (
+                    <p className="text-[10px] font-bold text-success whitespace-nowrap tabular-nums">
+                      Você economiza {formatBRL(kitSavings)} neste kit
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    availableKit.forEach((p) => {
+                      const firstVar = p.variants[0]?.id ?? null;
+                      addToCart(p.id, firstVar, 1, {
+                        openDrawer: false,
+                        silent: true,
+                      });
+                    });
+                  }}
+                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-plum px-4 text-[11px] font-extrabold uppercase tracking-wider text-pearl hover:bg-ink transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Adicionar kit ({availableKit.length})
+                </button>
+              </div>
+            );
+          })()}
+          <span className="text-[11px] font-semibold text-ink-soft">
+            <span className="hidden sm:inline">Clique na nécessaire para agitar ✨</span>
+            <span className="sm:hidden">Toque nos produtos para ver preços.</span>
+          </span>
         </div>
       </div>
     </section>

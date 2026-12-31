@@ -22,14 +22,7 @@ export const STORE_SETTINGS_DEFAULT: StoreSettings = {
   demoMode: false,
 };
 
-export const DEMO_COUPONS: Coupon[] = [
-  {
-    code: 'LUMINA10',
-    discountPercent: 10,
-    minOrderValue: 50,
-    isActive: true,
-  },
-];
+export const DEMO_COUPONS: Coupon[] = [];
 
 export const DEMO_CATEGORIES = [
   { slug: 'pele', name: 'Pele' },

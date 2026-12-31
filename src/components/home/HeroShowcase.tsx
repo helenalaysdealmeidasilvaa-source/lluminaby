@@ -14,6 +14,7 @@ import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { useMotionEnabled } from '@/hooks/useMotionEnabled';
 import { flyToBag } from '@/lib/flyToBag';
 import { cn, formatBRL } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 import { HeroTheme, Product } from '@/types/lumina';
 
 const DEFAULT_HERO_THEME: HeroTheme = {
@@ -28,7 +29,11 @@ const DEFAULT_HERO_THEME: HeroTheme = {
 const SOFT_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const OUT_MS = 380;
 const IN_MS = 820;
-const AUTOPLAY_MS = 5000;
+const AUTOPLAY_MS = 4000;
+
+const isFineHoverDevice = () =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 interface PearlLayer {
   id: string;
@@ -470,7 +475,7 @@ export function HeroShowcase() {
     [heroProducts, placePill, slideHeroTexts, swapGiant]
   );
 
-  // Reinicia timer contínuo de 5s (nunca desliga permanentemente!)
+  // Reinicia timer contínuo de 4s (nunca desliga permanentemente!)
   const resetAutoplayTimer = useCallback(() => {
     if (autoTimerRef.current) {
       clearInterval(autoTimerRef.current);
@@ -484,10 +489,20 @@ export function HeroShowcase() {
     }, AUTOPLAY_MS);
   }, [allowAutoplay, goTo, heroProducts.length]);
 
-  // Inicia autoplay contínuo de 5 segundos em loop infinito
+  // Inicia autoplay contínuo de 4 segundos em loop infinito e reseta pausa ao voltar à aba
   useEffect(() => {
     resetAutoplayTimer();
+
+    const onVisibilityChange = () => {
+      hoveredRef.current = false;
+      if (!document.hidden) {
+        resetAutoplayTimer();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (autoTimerRef.current) {
         clearInterval(autoTimerRef.current);
         autoTimerRef.current = null;
@@ -495,9 +510,12 @@ export function HeroShowcase() {
     };
   }, [resetAutoplayTimer]);
 
-  // Navegação manual sempre reinicia o timer de 5s
+  // Navegação manual sempre reinicia o timer de 4s
   const handleManualGo = useCallback(
     (nextIdx: number) => {
+      if (!isFineHoverDevice()) {
+        hoveredRef.current = false;
+      }
       goTo(nextIdx);
       resetAutoplayTimer();
     },
@@ -609,11 +627,15 @@ export function HeroShowcase() {
 
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') {
+      hoveredRef.current = false;
       swipeStartRef.current = { x: e.clientX, y: e.clientY };
     }
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') {
+      hoveredRef.current = false;
+    }
     const start = swipeStartRef.current;
     swipeStartRef.current = null;
     if (!start) return;
@@ -643,11 +665,19 @@ export function HeroShowcase() {
       tabIndex={0}
       aria-label="Produtos em destaque LUMINÁ"
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => {
-        hoveredRef.current = true;
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse' && isFineHoverDevice()) {
+          hoveredRef.current = true;
+        }
       }}
-      onMouseLeave={() => {
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') {
+          hoveredRef.current = false;
+        }
+      }}
+      onPointerCancel={() => {
         hoveredRef.current = false;
+        swipeStartRef.current = null;
       }}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
@@ -752,19 +782,31 @@ export function HeroShowcase() {
             ref={(el) => {
               introItemRefs.current[3] = el;
             }}
-            className="flex items-baseline gap-3 pt-1 overflow-hidden"
+            className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-1 overflow-hidden"
           >
-            <span
-              ref={priceTextRef}
-              className="inline-block text-3xl font-extrabold tracking-tight text-plum will-change-transform"
-            >
-              {formatBRL(displayProduct.price)}
-            </span>
-            {displayProduct.compareAtPrice && (
-              <span className="text-sm font-medium text-ink-soft/75 line-through">
-                {formatBRL(displayProduct.compareAtPrice)}
-              </span>
-            )}
+            {(() => {
+              const hp = getEffectivePrice(displayProduct);
+              return (
+                <>
+                  <span
+                    ref={priceTextRef}
+                    className="inline-block text-3xl font-extrabold tracking-tight text-plum will-change-transform whitespace-nowrap tabular-nums shrink-0"
+                  >
+                    {formatBRL(hp.currentPrice)}
+                  </span>
+                  {hp.isOnSale && (
+                    <>
+                      <span className="text-sm font-medium text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                        {formatBRL(hp.originalPrice)}
+                      </span>
+                      <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-[11px] font-extrabold text-pearl whitespace-nowrap tabular-nums shrink-0">
+                        -{hp.discountPercent}%
+                      </span>
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           <div

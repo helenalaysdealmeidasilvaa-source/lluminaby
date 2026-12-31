@@ -789,12 +789,12 @@ export default function FinalizarPage() {
                         <p className="truncate text-xs font-bold text-ink">
                           {product.name}
                         </p>
-                        <p className="text-[11px] text-ink-soft">
+                        <p className="text-[11px] text-ink-soft whitespace-nowrap tabular-nums">
                           {line.quantity}x {formatBRL(unitPrice)}
                           {variantLabel ? ` · ${variantLabel}` : ''}
                         </p>
                       </div>
-                      <span className="text-xs font-extrabold text-plum shrink-0">
+                      <span className="text-xs font-extrabold text-plum shrink-0 whitespace-nowrap tabular-nums">
                         {formatBRL(unitPrice * line.quantity)}
                       </span>
                     </li>
@@ -803,25 +803,25 @@ export default function FinalizarPage() {
               </ul>
 
               <div className="space-y-1.5 border-t border-rose-gold/12 pt-4 text-sm">
-                <div className="flex justify-between text-ink-soft">
+                <div className="flex justify-between gap-2 text-ink-soft">
                   <span>Subtotal</span>
-                  <span className="font-bold text-ink">
+                  <span className="font-bold text-ink whitespace-nowrap tabular-nums shrink-0">
                     {formatBRL(cartSubtotal)}
                   </span>
                 </div>
                 {cartDiscount > 0 && (
-                  <div className="flex justify-between text-success">
+                  <div className="flex justify-between gap-2 text-success">
                     <span>Cupom ({appliedCoupon?.code})</span>
-                    <span className="font-bold">
+                    <span className="font-bold whitespace-nowrap tabular-nums shrink-0">
                       - {formatBRL(cartDiscount)}
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between text-xs text-ink-soft">
+                <div className="flex justify-between gap-2 text-xs text-ink-soft">
                   <span>
                     {deliveryType === 'retirada' ? 'Retirada' : 'Entrega'}
                   </span>
-                  <span>
+                  <span className="whitespace-nowrap tabular-nums shrink-0">
                     {deliveryType === 'retirada'
                       ? 'Grátis'
                       : storeSettings.deliveryFee !== null
@@ -829,11 +829,11 @@ export default function FinalizarPage() {
                         : 'A confirmar'}
                   </span>
                 </div>
-                <div className="flex items-baseline justify-between border-t border-rose-gold/12 pt-3">
+                <div className="flex items-baseline justify-between gap-2 border-t border-rose-gold/12 pt-3">
                   <span className="text-sm font-bold text-ink">
                     Total estimado
                   </span>
-                  <span className="text-2xl font-extrabold text-plum">
+                  <span className="text-2xl font-extrabold text-plum whitespace-nowrap tabular-nums shrink-0">
                     {formatBRL(finalEstimatedDisplay)}
                   </span>
                 </div>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { formatBRL } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 
 export default function SacolaPage() {
   const {
@@ -74,7 +75,7 @@ export default function SacolaPage() {
           <p className="mt-1.5 text-sm text-ink-soft">
             {cartCount === 0
               ? 'Nenhum item selecionado ainda.'
-              : `${cartCount} ${cartCount === 1 ? 'item' : 'itens'} prontos para enviar como solicitação.`}
+              : `${cartCount} ${cartCount === 1 ? 'item pronto' : 'itens prontos'} para enviar como solicitação.`}
           </p>
         </div>
 
@@ -169,8 +170,30 @@ export default function SacolaPage() {
                           >
                             {product.name}
                           </Link>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                            <span>{formatBRL(unitPrice)} un.</span>
+                          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-ink-soft">
+                            {(() => {
+                              const sp = getEffectivePrice(product);
+                              if (sp.isOnSale && unitPrice < sp.originalPrice) {
+                                return (
+                                  <>
+                                    <span className="text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                                      {formatBRL(sp.originalPrice)}
+                                    </span>
+                                    <span className="font-bold text-plum whitespace-nowrap tabular-nums shrink-0">
+                                      {formatBRL(unitPrice)} un.
+                                    </span>
+                                    <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-extrabold text-pearl whitespace-nowrap tabular-nums shrink-0">
+                                      -{sp.discountPercent}%
+                                    </span>
+                                  </>
+                                );
+                              }
+                              return (
+                                <span className="whitespace-nowrap tabular-nums shrink-0">
+                                  {formatBRL(unitPrice)} un.
+                                </span>
+                              );
+                            })()}
                             {variantLabel && (
                               <span className="rounded-full bg-blush-100 px-2.5 py-0.5 text-[11px] font-bold text-ink">
                                 Tom: {variantLabel}
@@ -230,8 +253,19 @@ export default function SacolaPage() {
                           </button>
                         </div>
 
-                        <div className="text-right">
-                          <p className="text-base font-extrabold text-plum">
+                        <div className="text-right shrink-0">
+                          {(() => {
+                            const sp = getEffectivePrice(product);
+                            if (sp.isOnSale && unitPrice < sp.originalPrice) {
+                              return (
+                                <p className="text-[11px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums">
+                                  {formatBRL(sp.originalPrice * line.quantity)}
+                                </p>
+                              );
+                            }
+                            return null;
+                          })()}
+                          <p className="text-base font-extrabold text-plum whitespace-nowrap tabular-nums">
                             {formatBRL(unitPrice * line.quantity)}
                           </p>
                           {atLimit && (
@@ -299,7 +333,7 @@ export default function SacolaPage() {
                         onChange={(e) =>
                           setCouponInput(e.target.value.toUpperCase())
                         }
-                        placeholder="Cupom (ex: LUMINA10)"
+                        placeholder="Código do cupom"
                         aria-label="Código do cupom"
                         className="h-11 flex-1 rounded-full bg-blush-50 px-4 text-xs font-bold uppercase tracking-wider text-ink placeholder:normal-case placeholder:tracking-normal placeholder:font-normal lumina-border-rose focus:bg-pearl focus:outline-none"
                       />

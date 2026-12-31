@@ -6,6 +6,7 @@ import { Check, Heart, ShoppingBag, Star, X } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { flyToBag } from '@/lib/flyToBag';
 import { cn, formatBRL } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 import { Product } from '@/types/lumina';
 
 interface ProductCardProps {
@@ -32,10 +33,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   const fav = hydrated && isFavorite(product.id);
   const outOfStock = product.stock <= 0;
-  const hasPromo =
-    (typeof product.compareAtPrice === 'number' &&
-      product.compareAtPrice > product.price) ||
-    product.badge === 'Promoção';
+  const pricing = getEffectivePrice(product);
+  const hasPromo = pricing.isOnSale;
   const lowStock = !outOfStock && product.stock <= product.lowStockThreshold;
   const hasMultipleVariants = product.variants.length > 1;
 
@@ -54,18 +53,18 @@ export function ProductCard({ product, className }: ProductCardProps) {
     }
     if (hasPromo) {
       return {
-        label: 'Promoção',
-        cls: 'bg-rose-500 text-pearl border-transparent',
+        label: `-${pricing.discountPercent}%`,
+        cls: 'bg-rose-500 text-pearl border-transparent whitespace-nowrap tabular-nums shrink-0',
       };
     }
-    if (product.badge) {
+    if (product.badge && product.badge !== 'Promoção') {
       return {
         label: product.badge,
         cls: 'bg-pearl/95 text-rose-gold lumina-border-rose-soft',
       };
     }
     return null;
-  }, [outOfStock, lowStock, hasPromo, product.badge]);
+  }, [outOfStock, lowStock, hasPromo, pricing.discountPercent, product.badge]);
 
   const ratingStats = useMemo(() => {
     const approved = reviews.filter(
@@ -79,7 +78,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   const pixPrice =
     storeSettings.pixDiscountPercent > 0
-      ? product.price * (1 - storeSettings.pixDiscountPercent / 100)
+      ? pricing.currentPrice * (1 - storeSettings.pixDiscountPercent / 100)
       : null;
 
   const handleFavorite = (e: React.MouseEvent) => {
@@ -305,20 +304,27 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
         {/* Preço e botão rápido */}
         <div className="mt-auto pt-3 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            {hasPromo &&
-              typeof product.compareAtPrice === 'number' &&
-              product.compareAtPrice > product.price && (
-                <p className="text-[11px] font-semibold text-ink-soft/75 line-through leading-tight">
-                  {formatBRL(product.compareAtPrice)}
-                </p>
+          <div className="min-w-0 flex-1">
+            <div className="min-h-[15px] flex items-center gap-1.5">
+              {hasPromo && (
+                <span className="text-[11px] font-semibold text-ink-soft/75 line-through leading-tight whitespace-nowrap tabular-nums shrink-0">
+                  {formatBRL(pricing.originalPrice)}
+                </span>
               )}
-            <p className="text-base font-extrabold leading-tight text-plum">
-              {formatBRL(product.price)}
-            </p>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+              <p className="text-[15px] sm:text-base font-extrabold leading-tight text-plum whitespace-nowrap tabular-nums shrink-0">
+                {formatBRL(pricing.currentPrice)}
+              </p>
+              {hasPromo && pricing.promoLabel && (
+                <span className="hidden sm:inline-block rounded-full bg-rose-500/12 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-rose-500 whitespace-nowrap shrink-0">
+                  {pricing.promoLabel}
+                </span>
+              )}
+            </div>
             {pixPrice !== null && (
-              <p className="mt-0.5 text-[10px] font-bold text-success leading-tight">
-                {formatBRL(pixPrice)} no Pix ({storeSettings.pixDiscountPercent}% OFF)
+              <p className="mt-0.5 text-[10px] font-bold text-success leading-tight whitespace-nowrap tabular-nums">
+                {formatBRL(pixPrice)} no Pix
               </p>
             )}
           </div>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { formatBRL } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 
 export function CartDrawer() {
   const {
@@ -293,10 +294,23 @@ export function CartDrawer() {
                           </button>
                         </div>
 
-                        <div className="text-right">
-                          <p className="text-sm font-extrabold text-plum">
-                            {formatBRL(unitPrice * line.quantity)}
-                          </p>
+                        <div className="text-right shrink-0">
+                          {(() => {
+                            const cp = getEffectivePrice(product);
+                            const isPromoLine = cp.isOnSale && unitPrice < cp.originalPrice;
+                            return (
+                              <>
+                                {isPromoLine && (
+                                  <p className="text-[10px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums">
+                                    {formatBRL(cp.originalPrice * line.quantity)}
+                                  </p>
+                                )}
+                                <p className="text-sm font-extrabold text-plum whitespace-nowrap tabular-nums">
+                                  {formatBRL(unitPrice * line.quantity)}
+                                </p>
+                              </>
+                            );
+                          })()}
                           {atLimit && maxStock > 0 && (
                             <p className="text-[10px] font-semibold text-warning">
                               Máx. estoque ({maxStock})
@@ -340,7 +354,7 @@ export function CartDrawer() {
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    placeholder="Cupom (ex: LUMINA10)"
+                    placeholder="Código do cupom"
                     aria-label="Código do cupom"
                     className="h-10 flex-1 rounded-full bg-blush-50 px-4 text-xs font-semibold uppercase tracking-wider text-ink placeholder:normal-case placeholder:tracking-normal placeholder:font-normal placeholder:text-ink-soft/70 lumina-border-rose focus:bg-pearl focus:outline-none"
                   />

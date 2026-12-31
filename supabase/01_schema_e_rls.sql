@@ -128,6 +128,9 @@ create table if not exists public.products (
   brand_id uuid references public.brands(id) on delete set null,
   price numeric(10,2) not null check (price >= 0),
   compare_at_price numeric(10,2) check (compare_at_price is null or compare_at_price >= 0),
+  promo_price numeric(10,2) check (promo_price is null or promo_price > 0),
+  promo_active boolean not null default false,
+  promo_label text,
   cost_price numeric(10,2) check (cost_price is null or cost_price >= 0),
   stock integer not null default 0 check (stock >= 0),
   low_stock_threshold integer not null default 3,
@@ -149,6 +152,12 @@ create table if not exists public.products (
 create index if not exists idx_products_category on public.products(category_id);
 create index if not exists idx_products_active on public.products(is_active);
 create index if not exists idx_products_hero on public.products(is_featured_hero, hero_order);
+
+-- Garante colunas de promoção em bancos existentes
+alter table public.products
+  add column if not exists promo_price numeric(10,2) check (promo_price is null or promo_price > 0),
+  add column if not exists promo_active boolean not null default false,
+  add column if not exists promo_label text;
 
 -- Variações de produto (tons, cores, tamanhos)
 create table if not exists public.product_variants (
@@ -442,7 +451,14 @@ begin
       raise exception 'Produto indisponível no catálogo.';
     end if;
 
-    v_unit_price := v_prod.price;
+    v_unit_price := case
+      when v_prod.promo_active = true
+        and v_prod.promo_price is not null
+        and v_prod.promo_price > 0
+        and v_prod.promo_price < v_prod.price
+      then v_prod.promo_price
+      else v_prod.price
+    end;
     if (v_item->>'variant_id') is not null and (v_item->>'variant_id') <> '' then
       select * into v_var from public.product_variants
       where id = (v_item->>'variant_id')::uuid and product_id = v_prod.id and is_active = true;
@@ -495,7 +511,14 @@ begin
   loop
     v_qty := greatest(1, (v_item->>'quantity')::integer);
     select * into v_prod from public.products where id = (v_item->>'product_id')::uuid;
-    v_unit_price := v_prod.price;
+    v_unit_price := case
+      when v_prod.promo_active = true
+        and v_prod.promo_price is not null
+        and v_prod.promo_price > 0
+        and v_prod.promo_price < v_prod.price
+      then v_prod.promo_price
+      else v_prod.price
+    end;
     v_var := null;
 
     if (v_item->>'variant_id') is not null and (v_item->>'variant_id') <> '' then

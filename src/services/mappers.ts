@@ -26,6 +26,9 @@ export interface DbProductRow {
   care_notes?: string | null;
   price: number | string;
   compare_at_price?: number | string | null;
+  promo_price?: number | string | null;
+  promo_active?: boolean | null;
+  promo_label?: string | null;
   stock: number;
   low_stock_threshold?: number | null;
   badge?: string | null;
@@ -99,6 +102,12 @@ export function mapDbProductToProduct(row: DbProductRow): Product {
       row.compare_at_price !== null && row.compare_at_price !== undefined
         ? Number(row.compare_at_price)
         : null,
+    promoPrice:
+      row.promo_price !== null && row.promo_price !== undefined
+        ? Number(row.promo_price)
+        : null,
+    promoActive: Boolean(row.promo_active),
+    promoLabel: row.promo_label ?? null,
     stock: Number(row.stock ?? 0),
     lowStockThreshold: Number(row.low_stock_threshold ?? 3),
     badge,

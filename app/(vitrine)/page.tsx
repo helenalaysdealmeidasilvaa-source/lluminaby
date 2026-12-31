@@ -20,6 +20,7 @@ import { ClubSection } from '@/components/home/ClubSection';
 import { ProductCard } from '@/components/product/ProductCard';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { cn, formatDateBR, formatPublicAuthorName } from '@/lib/format';
+import { getEffectivePrice } from '@/lib/pricing';
 
 export default function HomePage() {
   const { products, reviews, storeSettings } = useLuminaStore();
@@ -27,6 +28,11 @@ export default function HomePage() {
   const activeProducts = useMemo(
     () => products.filter((p) => p.isActive),
     [products]
+  );
+
+  const promoProducts = useMemo(
+    () => activeProducts.filter((p) => getEffectivePrice(p).isOnSale),
+    [activeProducts]
   );
 
   const novidades = useMemo(() => {
@@ -145,6 +151,41 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 3.5. Ofertas da LUMINÁ (só aparece quando houver promoção ativa) */}
+      {promoProducts.length > 0 && (
+        <section
+          aria-labelledby="ofertas-heading"
+          className="mx-auto max-w-7xl px-4 pt-12 pb-2 sm:px-6 lg:px-8"
+        >
+          <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-rose-500">
+                Tempo limitado
+              </p>
+              <h2
+                id="ofertas-heading"
+                className="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-ink"
+              >
+                <em className="italic font-medium">Ofertas</em> da LUMINÁ
+              </h2>
+            </div>
+            <Link
+              href="/promocoes"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-rose-500 transition-colors hover:text-plum"
+            >
+              Ver todas as ofertas ({promoProducts.length})
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {promoProducts.slice(0, 4).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 4. Grade Novidades */}
       <section
