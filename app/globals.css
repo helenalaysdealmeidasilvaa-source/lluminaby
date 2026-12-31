@@ -1,0 +1,378 @@
+@import "tailwindcss";
+
+/* Propriedades tipadas para interpolação suave de tema no Hero (Etapa 2) */
+@property --bgA {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #F7C7C7;
+}
+
+@property --bgB {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #FDECEA;
+}
+
+@property --bgDeep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #DF9A9E;
+}
+
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #FFF5F3;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #B76E58;
+}
+
+:root {
+  --blush-50: #FFF8F7;
+  --blush-100: #FDECEA;
+  --blush-200: #FBDCD9;
+  --blush-300: #F7C7C7;
+  --blush-400: #EFA9AD;
+  --rose-500: #C96F7B;
+  --rose-gold: #B76E58;
+  --gold-light: #E8C39E;
+  --pearl: #FFFDF9;
+  --ink: #3B2226;
+  --ink-soft: #6B4A50;
+  --plum: #4A2530;
+  --success: #2F7D5B;
+  --warning: #9A6A12;
+  --danger: #B3261E;
+
+  --ease-lumina: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --bgA: #F7C7C7;
+  --bgB: #FDECEA;
+  --bgDeep: #DF9A9E;
+  --glow: #FFF5F3;
+  --accent: #B76E58;
+}
+
+@theme inline {
+  --color-blush-50: var(--blush-50);
+  --color-blush-100: var(--blush-100);
+  --color-blush-200: var(--blush-200);
+  --color-blush-300: var(--blush-300);
+  --color-blush-400: var(--blush-400);
+  --color-rose-500: var(--rose-500);
+  --color-rose-gold: var(--rose-gold);
+  --color-gold-light: var(--gold-light);
+  --color-pearl: var(--pearl);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-plum: var(--plum);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--blush-50);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--blush-50);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--blush-300);
+  color: var(--ink);
+}
+
+/* Foco visível acessível */
+:focus-visible {
+  outline: 2px solid var(--rose-500);
+  outline-offset: 2px;
+}
+
+/* Superfícies & cards Blush Pearl */
+.lumina-card {
+  border-radius: 20px;
+  background-color: var(--pearl);
+  border: 1px solid rgba(183, 110, 88, 0.16);
+  box-shadow: 0 12px 32px -12px rgba(74, 37, 48, 0.10),
+    0 4px 12px -4px rgba(183, 110, 88, 0.08);
+}
+
+.lumina-card-lg {
+  border-radius: 28px;
+  background-color: var(--pearl);
+  border: 1px solid rgba(183, 110, 88, 0.18);
+  box-shadow: 0 22px 52px -18px rgba(74, 37, 48, 0.14),
+    0 8px 20px -6px rgba(183, 110, 88, 0.10);
+}
+
+.lumina-arch {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+}
+
+.lumina-shadow {
+  box-shadow: 0 12px 32px -10px rgba(74, 37, 48, 0.12),
+    0 4px 12px -4px rgba(183, 110, 88, 0.10);
+}
+
+.lumina-shadow-lg {
+  box-shadow: 0 24px 56px -16px rgba(74, 37, 48, 0.18),
+    0 8px 24px -6px rgba(183, 110, 88, 0.12);
+}
+
+.lumina-border-rose {
+  border: 1px solid rgba(183, 110, 88, 0.2);
+}
+
+.lumina-border-rose-soft {
+  border: 1px solid rgba(183, 110, 88, 0.12);
+}
+
+/* Grain SVG sutil para seções editoriais */
+.lumina-grain {
+  position: relative;
+}
+
+.lumina-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+.lumina-grain > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Transição suave do tema do Hero */
+.lumina-hero-theme {
+  transition:
+    --bgA 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+    --bgB 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+    --bgDeep 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+    --glow 1.1s cubic-bezier(0.45, 0, 0.25, 1),
+    --accent 1.1s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+@keyframes lumina-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-lumina-spin-slow {
+  animation: lumina-spin-slow 18s linear infinite;
+}
+
+/* Animações utilitárias */
+@keyframes lumina-bag-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28) rotate(-6deg);
+  }
+  65% {
+    transform: scale(0.94) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-bag-bump {
+  animation: lumina-bag-bump 0.45s var(--ease-lumina);
+}
+
+@keyframes lumina-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-lumina-fade-up {
+  animation: lumina-fade-up 0.35s var(--ease-lumina) both;
+}
+
+@keyframes lumina-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: lumina-drawer-in 0.32s var(--ease-lumina) both;
+}
+
+@keyframes lumina-drawer-left-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-left-in {
+  animation: lumina-drawer-left-in 0.32s var(--ease-lumina) both;
+}
+
+@keyframes lumina-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-overlay-in {
+  animation: lumina-overlay-in 0.25s ease both;
+}
+
+/* Button Sheen / Shine Effect (feixe de luz diagonal) */
+.lumina-sheen-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lumina-sheen-btn::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -40%;
+  width: 55%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 253, 249, 0.55) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+}
+
+.lumina-sheen-btn:hover::after {
+  animation: lumina-sheen-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lumina-sheen-flash::after {
+  animation: lumina-sheen-sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lumina-sheen-sweep {
+  from {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  to {
+    transform: translateX(360%) skewX(-22deg);
+  }
+}
+
+/* Reflexo de luz diagonal sutil no fundo do banner da Hero a cada troca */
+.lumina-banner-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 253, 249, 0.28) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%) skewX(-22deg);
+  animation: lumina-banner-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lumina-banner-sweep {
+  from {
+    transform: translateX(-120%) skewX(-22deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-22deg);
+  }
+}
+
+/* Pulso elástico ao favoritar */
+@keyframes lumina-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  68% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-pop {
+  animation: lumina-heart-pop 0.48s var(--ease-lumina);
+}
+
+/* Scrollbar sutil */
+.lumina-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.lumina-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lumina-scroll::-webkit-scrollbar-thumb {
+  background: rgba(183, 110, 88, 0.28);
+  border-radius: 9999px;
+}
+
+.lumina-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(183, 110, 88, 0.45);
+}
+
+/* Respeita prefers-reduced-motion suavemente sem congelar o site */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    scroll-behavior: auto;
+  }
+
+  :root:not([data-motion="full"]) .animate-lumina-spin-slow {
+    animation-play-state: paused;
+  }
+}
