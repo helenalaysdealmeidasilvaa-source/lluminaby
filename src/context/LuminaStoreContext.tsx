@@ -62,7 +62,8 @@ import {
   upsertAdminCouponRemote,
 } from '@/services/settingsService';
 
-const STORAGE_KEY = 'lumina_store_v1';
+const STORAGE_KEY = 'lumina_store_v2';
+const LEGACY_STORAGE_KEYS = ['lumina_store_v1', 'lumina_club_members'] as const;
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error';
 
@@ -269,10 +270,21 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
         if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
         if (parsed.customerSession !== undefined) setCustomerSession(parsed.customerSession);
         if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
-        if (Array.isArray(parsed.reviews)) setReviews(parsed.reviews);
+        if (Array.isArray(parsed.reviews)) {
+          setReviews(parsed.reviews.filter((r) => !r.isDemo));
+        }
         if (Array.isArray(parsed.coupons)) setCoupons(parsed.coupons);
         if (parsed.storeSettings) {
-          setStoreSettings({ ...STORE_SETTINGS_DEFAULT, ...parsed.storeSettings });
+          const nextAbout =
+            parsed.storeSettings.aboutText &&
+            !parsed.storeSettings.aboutText.includes('[CONFIRMAR]')
+              ? parsed.storeSettings.aboutText
+              : STORE_SETTINGS_DEFAULT.aboutText;
+          setStoreSettings({
+            ...STORE_SETTINGS_DEFAULT,
+            ...parsed.storeSettings,
+            aboutText: nextAbout,
+          });
         }
         if (parsed.appliedCouponCode !== undefined) {
           setAppliedCouponCode(parsed.appliedCouponCode);
@@ -281,6 +293,10 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
           setIdempotencyMap(parsed.idempotencyMap);
           idempotencyRef.current = parsed.idempotencyMap;
         }
+      } else {
+        LEGACY_STORAGE_KEYS.forEach((legacyKey) => {
+          window.localStorage.removeItem(legacyKey);
+        });
       }
     } catch {
       // Mantém dados padrão se o localStorage estiver inválido ou indisponível
@@ -342,7 +358,7 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
         setProducts(remoteProducts);
       }
       if (remoteReviews) {
-        setReviews(remoteReviews);
+        setReviews(remoteReviews.filter((r) => !r.isDemo));
       }
       if (remoteSettings) {
         setStoreSettings((prev) => ({ ...prev, ...remoteSettings }));
@@ -1136,6 +1152,9 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
     setLastRemovedCartItem(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      LEGACY_STORAGE_KEYS.forEach((legacyKey) => {
+        window.localStorage.removeItem(legacyKey);
+      });
     } catch {
       // ignore
     }

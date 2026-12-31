@@ -14,12 +14,12 @@ export const STORE_SETTINGS_DEFAULT: StoreSettings = {
   pickupEnabled: true,
   deliveryEnabled: true,
   aboutText:
-    'A LUMINÁ nasceu com o carinho de levar maquiagem, skincare e acessórios selecionados a dedo para realçar sua beleza todos os dias. [CONFIRMAR história completa da dona]',
+    'A LUMINÁ Beauty & Accessories nasceu do desejo de transformar o cuidado diário em um ritual leve, luminoso e cheio de carinho. Fazemos uma curadoria criteriosa de maquiagem, skincare e acessórios que unem textura confortável, acabamento impecável e beleza real — com atendimento próximo e humano do primeiro clique até a entrega.',
   deliveryPolicy:
     '[CONFIRMAR] Entregas locais e retirada combinadas diretamente pelo WhatsApp após confirmação do pedido.',
   returnsPolicy:
     '[CONFIRMAR] Consulte prazos e condições de troca para produtos lacrados diretamente no nosso atendimento.',
-  demoMode: true,
+  demoMode: false,
 };
 
 export const DEMO_COUPONS: Coupon[] = [
@@ -435,41 +435,4 @@ export const DEMO_PRODUCTS: Product[] = [
   },
 ];
 
-export const DEMO_REVIEWS: Review[] = [
-  {
-    id: 'rev-demo-1',
-    productId: 'prod-05',
-    authorName: 'Mariana S.',
-    rating: 5,
-    title: 'Brilho lindo e natural',
-    comment: 'O iluminador em bastão esfuma super fácil e dura muito na pele. Atendimento maravilhoso!',
-    isVerifiedPurchase: true,
-    isDemo: true,
-    status: 'aprovada',
-    createdAt: '2026-12-20T14:30:00Z',
-  },
-  {
-    id: 'rev-demo-2',
-    productId: 'prod-11',
-    authorName: 'Camila R.',
-    rating: 5,
-    title: 'Amei o LipHoney',
-    comment: 'Chegou certinho e a embalagem é perfeita. Pedir pelo site e finalizar no WhatsApp foi super prático.',
-    isVerifiedPurchase: true,
-    isDemo: true,
-    status: 'aprovada',
-    createdAt: '2026-12-24T18:10:00Z',
-  },
-  {
-    id: 'rev-demo-3',
-    productId: 'prod-06',
-    authorName: 'Beatriz M.',
-    rating: 5,
-    title: 'Traço bem fininho',
-    comment: 'A ponta do delineador Cute Cat facilita demais o gatinho e não borra fácil.',
-    isVerifiedPurchase: true,
-    isDemo: true,
-    status: 'aprovada',
-    createdAt: '2026-12-28T11:00:00Z',
-  },
-];
+export const DEMO_REVIEWS: Review[] = [];

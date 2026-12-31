@@ -12,6 +12,7 @@ import {
   Star,
 } from 'lucide-react';
 import { HeroShowcase } from '@/components/home/HeroShowcase';
+import { AboutShowcase25D } from '@/components/home/AboutShowcase25D';
 import { CategoriesRail } from '@/components/home/CategoriesRail';
 import { NecessaireSection } from '@/components/home/NecessaireSection';
 import { FaqAccordion, FaqItem } from '@/components/home/FaqAccordion';
@@ -260,17 +261,34 @@ export default function HomePage() {
           </div>
 
           {approvedReviews.length === 0 ? (
-            <div className="lumina-card p-8 text-center">
-              <p className="text-sm text-ink-soft">
-                Ainda não há avaliações publicadas. Seja a primeira a contar sua
-                experiência com a LUMINÁ!
-              </p>
-              <Link
-                href="/feedbacks"
-                className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-plum px-6 text-xs font-bold uppercase tracking-wider text-pearl hover:bg-ink"
+            <div className="lumina-card mx-auto max-w-2xl p-8 sm:p-10 text-center space-y-4">
+              <div
+                className="mx-auto flex items-center justify-center gap-1"
+                aria-hidden="true"
               >
-                Deixar avaliação
-              </Link>
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <Star
+                    key={idx}
+                    className="h-5 w-5 text-gold-light fill-blush-100"
+                  />
+                ))}
+              </div>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                Ainda sem avaliações por aqui
+              </h3>
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-soft">
+                Receba seu pedido LUMINÁ e seja a primeira a contar sua
+                experiência!
+              </p>
+              <div className="pt-1">
+                <Link
+                  href="/feedbacks"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-plum px-7 text-xs font-extrabold uppercase tracking-[0.14em] text-pearl transition-colors hover:bg-ink"
+                >
+                  Deixar avaliação
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-3">
@@ -301,11 +319,6 @@ export default function HomePage() {
                           />
                         ))}
                       </div>
-                      {review.isDemo && (
-                        <span className="rounded-full bg-blush-100 px-2.5 py-0.5 text-[10px] font-bold text-ink-soft lumina-border-rose-soft">
-                          Exemplo do protótipo
-                        </span>
-                      )}
                     </div>
 
                     {review.title && (
@@ -383,30 +396,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. Bloco Sobre a LUMINÁ com imagem em arco */}
+      {/* 9. Bloco Sobre a LUMINÁ com composição 2.5D */}
       <section
         aria-labelledby="sobre-heading"
         className="mx-auto max-w-7xl px-4 pb-14 pt-2 sm:px-6 lg:px-8"
       >
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-[360px]">
-              <div className="lumina-arch overflow-hidden bg-blush-200 aspect-[4/5] lumina-shadow-lg lumina-border-rose">
-                <img
-                  src="/produtos/originais/11-liphoney-franciny-ehlke.jpg"
-                  alt="Curadoria de beleza e brilho da LUMINÁ Beauty & Accessories"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="absolute -bottom-4 right-2 sm:-right-3 rounded-2xl bg-pearl px-4 py-3 lumina-shadow lumina-border-rose-soft">
-                <p className="font-serif text-lg font-semibold leading-none text-ink">
-                  LUMINÁ
-                </p>
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-rose-gold">
-                  Curadoria com carinho
-                </p>
-              </div>
-            </div>
+            <AboutShowcase25D />
           </div>
 
           <div className="lg:col-span-7 space-y-5">

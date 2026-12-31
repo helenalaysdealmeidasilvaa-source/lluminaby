@@ -337,34 +337,36 @@ export default function AdminConfiguracoesPage() {
         <CouponsManager />
       </section>
 
-      {/* Reset discreto */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-rose-gold/20 bg-pearl/70 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-bold text-ink">
-            Restaurar dados de demonstração
-          </p>
-          <p className="text-xs text-ink-soft">
-            Volta produtos, pedidos, avaliações, cupons e configurações ao estado
-            inicial do protótipo.
-          </p>
+      {/* Reset discreto (apenas em desenvolvimento) */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-rose-gold/20 bg-pearl/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold text-ink">
+              Restaurar dados de demonstração
+            </p>
+            <p className="text-xs text-ink-soft">
+              Volta produtos, pedidos, avaliações, cupons e configurações ao estado
+              inicial do protótipo.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Deseja restaurar todos os dados de demonstração?'
+                )
+              ) {
+                resetDemoData();
+              }
+            }}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-rose-gold/30 bg-blush-50 px-4 text-xs font-bold text-ink-soft hover:bg-blush-100 hover:text-ink cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Restaurar demo
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (
-              window.confirm(
-                'Deseja restaurar todos os dados de demonstração?'
-              )
-            ) {
-              resetDemoData();
-            }
-          }}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-rose-gold/30 bg-blush-50 px-4 text-xs font-bold text-ink-soft hover:bg-blush-100 hover:text-ink cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Restaurar demo
-        </button>
-      </div>
+      )}
     </div>
   );
 }

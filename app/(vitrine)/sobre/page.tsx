@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Heart, ShieldCheck, Sparkles } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
+import { AboutShowcase25D } from '@/components/home/AboutShowcase25D';
 
 export default function SobrePage() {
   const { storeSettings } = useLuminaStore();
@@ -13,13 +14,7 @@ export default function SobrePage() {
       <div className="mx-auto max-w-6xl space-y-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 flex justify-center">
-            <div className="lumina-arch overflow-hidden bg-blush-200 aspect-[4/5] w-full max-w-[380px] lumina-shadow-lg lumina-border-rose">
-              <img
-                src="/produtos/originais/11-liphoney-franciny-ehlke.jpg"
-                alt="LUMINÁ Beauty & Accessories"
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <AboutShowcase25D />
           </div>
 
           <div className="lg:col-span-7 space-y-5">
@@ -33,7 +28,13 @@ export default function SobrePage() {
               {storeSettings.aboutText}
             </p>
             <p className="text-sm text-ink-soft">
-              Atendimento em <strong className="text-ink">{storeSettings.city}</strong> ·{' '}
+              {storeSettings.city &&
+                !storeSettings.city.includes('[CONFIRMAR]') && (
+                  <>
+                    Atendimento em{' '}
+                    <strong className="text-ink">{storeSettings.city}</strong> ·{' '}
+                  </>
+                )}
               Instagram <strong className="text-ink">{storeSettings.instagram}</strong>
             </p>
             <div className="flex flex-wrap gap-3 pt-2">

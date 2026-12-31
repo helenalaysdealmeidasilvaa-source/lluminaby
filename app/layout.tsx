@@ -42,6 +42,11 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     type: 'website',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'LUMINÁ',
+  },
 };
 
 export const viewport: Viewport = {

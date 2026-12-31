@@ -120,208 +120,225 @@ export default function FeedbacksPage() {
         </div>
 
         {/* Resumo + Distribuição 1–5 estrelas */}
-        <div className="lumina-card-lg grid gap-8 p-6 sm:p-8 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-4 text-center md:text-left">
-            <p className="text-5xl sm:text-6xl font-extrabold text-plum leading-none">
-              {approvedReviews.length > 0
-                ? avgRating.toFixed(1).replace('.', ',')
-                : '—'}
-            </p>
-            <div className="mt-2 flex items-center justify-center md:justify-start gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={cn(
-                    'h-5 w-5',
-                    approvedReviews.length > 0 && i < Math.round(avgRating)
-                      ? 'fill-gold-light text-rose-gold'
-                      : 'text-blush-300'
-                  )}
-                  aria-hidden="true"
-                />
-              ))}
+        {approvedReviews.length > 0 && (
+          <div className="lumina-card-lg grid gap-8 p-6 sm:p-8 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-4 text-center md:text-left">
+              <p className="text-5xl sm:text-6xl font-extrabold text-plum leading-none">
+                {avgRating.toFixed(1).replace('.', ',')}
+              </p>
+              <div className="mt-2 flex items-center justify-center md:justify-start gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={cn(
+                      'h-5 w-5',
+                      i < Math.round(avgRating)
+                        ? 'fill-gold-light text-rose-gold'
+                        : 'text-blush-300'
+                    )}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <p className="mt-2 text-xs font-semibold text-ink-soft">
+                {approvedReviews.length}{' '}
+                {approvedReviews.length === 1
+                  ? 'avaliação aprovada'
+                  : 'avaliações aprovadas'}
+              </p>
             </div>
-            <p className="mt-2 text-xs font-semibold text-ink-soft">
-              {approvedReviews.length}{' '}
-              {approvedReviews.length === 1
-                ? 'avaliação aprovada'
-                : 'avaliações aprovadas'}
-            </p>
-          </div>
 
-          <div className="md:col-span-8 space-y-2">
-            {[5, 4, 3, 2, 1].map((star) => {
-              const count = distribution[star] ?? 0;
-              const pct =
-                approvedReviews.length > 0
-                  ? (count / approvedReviews.length) * 100
-                  : 0;
-              return (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() =>
-                    setRatingFilter(ratingFilter === star ? 0 : star)
-                  }
-                  className={cn(
-                    'flex w-full items-center gap-3 rounded-xl px-2 py-1 text-xs transition-colors cursor-pointer',
-                    ratingFilter === star ? 'bg-blush-100' : 'hover:bg-blush-50'
-                  )}
-                >
-                  <span className="w-10 shrink-0 text-left font-bold text-ink">
-                    {star} ★
-                  </span>
-                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-blush-200">
-                    <div
-                      className="h-full rounded-full bg-rose-500 transition-all duration-300"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <span className="w-8 shrink-0 text-right font-bold text-ink-soft">
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="md:col-span-8 space-y-2">
+              {[5, 4, 3, 2, 1].map((star) => {
+                const count = distribution[star] ?? 0;
+                const pct = (count / approvedReviews.length) * 100;
+                return (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() =>
+                      setRatingFilter(ratingFilter === star ? 0 : star)
+                    }
+                    className={cn(
+                      'flex w-full items-center gap-3 rounded-xl px-2 py-1 text-xs transition-colors cursor-pointer',
+                      ratingFilter === star ? 'bg-blush-100' : 'hover:bg-blush-50'
+                    )}
+                  >
+                    <span className="w-10 shrink-0 text-left font-bold text-ink">
+                      {star} ★
+                    </span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-blush-200">
+                      <div
+                        className="h-full rounded-full bg-rose-500 transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="w-8 shrink-0 text-right font-bold text-ink-soft">
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Lista + filtros */}
           <div className="lg:col-span-8 space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <select
-                value={productFilter}
-                onChange={(e) => setProductFilter(e.target.value)}
-                aria-label="Filtrar por produto"
-                className="min-h-[40px] max-w-full rounded-full bg-pearl px-4 py-2 text-xs leading-normal font-bold text-ink lumina-border-rose focus:outline-none cursor-pointer"
-              >
-                <option value="todos">Todos os feedbacks</option>
-                <option value="loja">Experiência geral da loja</option>
-                {products
-                  .filter((p) => p.isActive)
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-              </select>
-
-              <select
-                value={ratingFilter}
-                onChange={(e) => setRatingFilter(Number(e.target.value))}
-                aria-label="Filtrar por nota"
-                className="min-h-[40px] rounded-full bg-pearl px-4 py-2 text-xs leading-normal font-bold text-ink lumina-border-rose focus:outline-none cursor-pointer"
-              >
-                <option value={0}>Todas as notas</option>
-                <option value={5}>5 estrelas</option>
-                <option value={4}>4 estrelas</option>
-                <option value={3}>3 estrelas</option>
-                <option value={2}>2 estrelas</option>
-                <option value={1}>1 estrela</option>
-              </select>
-
-              {(productFilter !== 'todos' || ratingFilter > 0) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProductFilter('todos');
-                    setRatingFilter(0);
-                  }}
-                  className="text-xs font-bold text-rose-500 hover:underline cursor-pointer"
+            {approvedReviews.length === 0 ? (
+              <div className="lumina-card-lg flex flex-col items-center justify-center px-6 py-12 text-center space-y-4">
+                <div
+                  className="flex items-center justify-center gap-1"
+                  aria-hidden="true"
                 >
-                  Limpar filtros
-                </button>
-              )}
-            </div>
-
-            {filteredReviews.length === 0 ? (
-              <div className="lumina-card p-8 text-center text-sm text-ink-soft">
-                Nenhuma avaliação encontrada com esses filtros.
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className="h-6 w-6 text-gold-light fill-blush-100"
+                    />
+                  ))}
+                </div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                  Ainda sem avaliações por aqui
+                </h2>
+                <p className="max-w-md text-sm leading-relaxed text-ink-soft">
+                  Receba seu pedido LUMINÁ e seja a primeira a contar sua
+                  experiência!
+                </p>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {filteredReviews.map((rev) => {
-                  const prod = rev.productId
-                    ? products.find((p) => p.id === rev.productId)
-                    : null;
-                  return (
-                    <article
-                      key={rev.id}
-                      className="lumina-card flex flex-col p-5 space-y-2.5"
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <select
+                    value={productFilter}
+                    onChange={(e) => setProductFilter(e.target.value)}
+                    aria-label="Filtrar por produto"
+                    className="min-h-[40px] max-w-full rounded-full bg-pearl px-4 py-2 text-xs leading-normal font-bold text-ink lumina-border-rose focus:outline-none cursor-pointer"
+                  >
+                    <option value="todos">Todos os feedbacks</option>
+                    <option value="loja">Experiência geral da loja</option>
+                    {products
+                      .filter((p) => p.isActive)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                  </select>
+
+                  <select
+                    value={ratingFilter}
+                    onChange={(e) => setRatingFilter(Number(e.target.value))}
+                    aria-label="Filtrar por nota"
+                    className="min-h-[40px] rounded-full bg-pearl px-4 py-2 text-xs leading-normal font-bold text-ink lumina-border-rose focus:outline-none cursor-pointer"
+                  >
+                    <option value={0}>Todas as notas</option>
+                    <option value={5}>5 estrelas</option>
+                    <option value={4}>4 estrelas</option>
+                    <option value={3}>3 estrelas</option>
+                    <option value={2}>2 estrelas</option>
+                    <option value={1}>1 estrela</option>
+                  </select>
+
+                  {(productFilter !== 'todos' || ratingFilter > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProductFilter('todos');
+                        setRatingFilter(0);
+                      }}
+                      className="text-xs font-bold text-rose-500 hover:underline cursor-pointer"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-0.5">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star
-                              key={i}
-                              className={cn(
-                                'h-4 w-4',
-                                i < rev.rating
-                                  ? 'fill-gold-light text-rose-gold'
-                                  : 'text-blush-300'
-                              )}
-                              aria-hidden="true"
-                            />
-                          ))}
-                        </div>
-                        {rev.isDemo && (
-                          <span className="rounded-full bg-blush-100 px-2.5 py-0.5 text-[10px] font-bold text-ink-soft">
-                            Exemplo do protótipo
-                          </span>
-                        )}
-                      </div>
+                      Limpar filtros
+                    </button>
+                  )}
+                </div>
 
-                      {rev.title && (
-                        <h3 className="text-sm font-bold text-ink">
-                          {rev.title}
-                        </h3>
-                      )}
-                      <p className="flex-1 text-sm leading-relaxed text-ink-soft">
-                        &ldquo;{rev.comment}&rdquo;
-                      </p>
+                {filteredReviews.length === 0 ? (
+                  <div className="lumina-card p-8 text-center text-sm text-ink-soft">
+                    Nenhuma avaliação encontrada com esses filtros.
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {filteredReviews.map((rev) => {
+                      const prod = rev.productId
+                        ? products.find((p) => p.id === rev.productId)
+                        : null;
+                      return (
+                        <article
+                          key={rev.id}
+                          className="lumina-card flex flex-col p-5 space-y-2.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-0.5">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={cn(
+                                    'h-4 w-4',
+                                    i < rev.rating
+                                      ? 'fill-gold-light text-rose-gold'
+                                      : 'text-blush-300'
+                                  )}
+                                  aria-hidden="true"
+                                />
+                              ))}
+                            </div>
+                          </div>
 
-                      {rev.storeReply && (
-                        <div className="rounded-2xl bg-blush-50 px-3.5 py-2.5 text-xs text-ink lumina-border-rose-soft">
-                          <strong className="text-rose-gold">LUMINÁ:</strong>{' '}
-                          {rev.storeReply}
-                        </div>
-                      )}
-
-                      <div className="border-t border-rose-gold/12 pt-3 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-ink truncate">
-                            {formatPublicAuthorName(rev.authorName)}
+                          {rev.title && (
+                            <h3 className="text-sm font-bold text-ink">
+                              {rev.title}
+                            </h3>
+                          )}
+                          <p className="flex-1 text-sm leading-relaxed text-ink-soft">
+                            &ldquo;{rev.comment}&rdquo;
                           </p>
-                          {prod ? (
-                            <Link
-                              href={`/produto/${prod.slug}`}
-                              className="block truncate text-[11px] font-medium text-rose-500 hover:underline"
-                            >
-                              {prod.name}
-                            </Link>
-                          ) : (
-                            <p className="text-[11px] text-ink-soft">
-                              Avaliação da loja
-                            </p>
+
+                          {rev.storeReply && (
+                            <div className="rounded-2xl bg-blush-50 px-3.5 py-2.5 text-xs text-ink lumina-border-rose-soft">
+                              <strong className="text-rose-gold">LUMINÁ:</strong>{' '}
+                              {rev.storeReply}
+                            </div>
                           )}
-                        </div>
-                        <div className="flex flex-col items-end shrink-0 gap-1">
-                          {rev.isVerifiedPurchase && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success">
-                              <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                              Compra verificada
-                            </span>
-                          )}
-                          <span className="text-[10px] text-ink-soft/75">
-                            {formatDateBR(rev.createdAt)}
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+
+                          <div className="border-t border-rose-gold/12 pt-3 flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-ink truncate">
+                                {formatPublicAuthorName(rev.authorName)}
+                              </p>
+                              {prod ? (
+                                <Link
+                                  href={`/produto/${prod.slug}`}
+                                  className="block truncate text-[11px] font-medium text-rose-500 hover:underline"
+                                >
+                                  {prod.name}
+                                </Link>
+                              ) : (
+                                <p className="text-[11px] text-ink-soft">
+                                  Avaliação da loja
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex flex-col items-end shrink-0 gap-1">
+                              {rev.isVerifiedPurchase && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success">
+                                  <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                                  Compra verificada
+                                </span>
+                              )}
+                              <span className="text-[10px] text-ink-soft/75">
+                                {formatDateBR(rev.createdAt)}
+                              </span>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </div>
 

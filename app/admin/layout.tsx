@@ -36,6 +36,7 @@ export default function AdminLayout({
 }>) {
   const pathname = usePathname();
   const router = useRouter();
+  const isDev = process.env.NODE_ENV === 'development';
   const {
     resetDemoData,
     refreshAdminData,
@@ -153,7 +154,7 @@ export default function AdminLayout({
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             Ver Vitrine
           </Link>
-          {storeSettings.demoMode && (
+          {isDev && storeSettings.demoMode && (
             <button
               type="button"
               onClick={handleReset}
@@ -217,7 +218,7 @@ export default function AdminLayout({
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 Ver Vitrine
               </Link>
-              {storeSettings.demoMode && (
+              {isDev && storeSettings.demoMode && (
                 <button
                   type="button"
                   onClick={() => {
@@ -258,7 +259,7 @@ export default function AdminLayout({
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            {storeSettings.demoMode && (
+            {isDev && storeSettings.demoMode && (
               <div className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-blush-100 px-3 py-1.5 text-[11px] font-semibold text-ink-soft lumina-border-rose-soft">
                 <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
                 <span className="sm:hidden truncate">Modo Demo</span>
@@ -270,7 +271,7 @@ export default function AdminLayout({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {storeSettings.demoMode && (
+            {isDev && storeSettings.demoMode && (
               <button
                 type="button"
                 onClick={handleReset}
