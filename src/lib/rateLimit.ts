@@ -82,7 +82,16 @@ async function callSupabaseRpc<T>(
     throw new Error(`Rate limit RPC ${rpcName} failed (${res.status})`);
   }
 
-  return (await res.json()) as T;
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  const raw = await res.text();
+  if (raw.trim().length === 0) {
+    return undefined as T;
+  }
+
+  return JSON.parse(raw) as T;
 }
 
 export async function checkRateLimit(

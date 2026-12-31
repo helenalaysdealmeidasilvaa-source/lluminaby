@@ -173,59 +173,75 @@ export function AccountView({ initialTab = 'pedidos' }: AccountViewProps) {
 
   const handleExportMyData = async () => {
     if (!customerSession) return;
-    // Chama endpoint LGPD (preparado para Supabase na Etapa 5)
+    let payload: Record<string, unknown> | null = null;
     try {
-      await fetch('/api/account/export', { method: 'POST' });
+      const res = await fetch('/api/account/export', { method: 'POST' });
+      if (res.ok) {
+        const json = (await res.json()) as {
+          mode?: string;
+          exportedAt?: string;
+          data?: Record<string, unknown>;
+        };
+        if (json.mode === 'supabase' && json.data) {
+          payload = {
+            exportedAt: json.exportedAt ?? new Date().toISOString(),
+            source: 'LUMINÁ Beauty & Accessories (LGPD)',
+            ...json.data,
+          };
+        }
+      }
     } catch {
       // Prossegue com exportação local no modo demo
     }
 
-    const addresses = customerOrders
-      .filter((o) => o.deliveryType === 'entrega' && o.address)
-      .map((o) => ({
-        orderCode: o.code,
-        ...o.address,
-      }));
+    if (!payload) {
+      const addresses = customerOrders
+        .filter((o) => o.deliveryType === 'entrega' && o.address)
+        .map((o) => ({
+          orderCode: o.code,
+          ...o.address,
+        }));
 
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      source: 'LUMINÁ Beauty & Accessories (LGPD)',
-      profile: {
-        fullName: customerSession.fullName,
-        whatsapp: customerSession.whatsapp,
-        verified: customerSession.verified,
-        marketingOptIn: customerSession.marketingOptIn,
-      },
-      addresses,
-      favorites: favoriteProducts.map((p) => ({
-        id: p.id,
-        name: p.name,
-        brand: p.brand,
-        slug: p.slug,
-      })),
-      orders: customerOrders.map((o) => ({
-        code: o.code,
-        status: o.status,
-        createdAt: o.createdAt,
-        deliveryType: o.deliveryType,
-        address: o.address ?? null,
-        paymentPreference: o.paymentPreference,
-        subtotal: o.subtotal,
-        discountAmount: o.discountAmount,
-        estimatedTotal: o.estimatedTotal,
-        notes: o.notes ?? null,
-        items: o.items,
-      })),
-      reviews: customerReviews.map((r) => ({
-        productId: r.productId ?? null,
-        rating: r.rating,
-        title: r.title ?? null,
-        comment: r.comment,
-        status: r.status,
-        isVerifiedPurchase: r.isVerifiedPurchase,
-        createdAt: r.createdAt,
-      })),
-    };
+      payload = {
+        exportedAt: new Date().toISOString(),
+        source: 'LUMINÁ Beauty & Accessories (LGPD)',
+        profile: {
+          fullName: customerSession.fullName,
+          whatsapp: customerSession.whatsapp,
+          verified: customerSession.verified,
+          marketingOptIn: customerSession.marketingOptIn,
+        },
+        addresses,
+        favorites: favoriteProducts.map((p) => ({
+          id: p.id,
+          name: p.name,
+          brand: p.brand,
+          slug: p.slug,
+        })),
+        orders: customerOrders.map((o) => ({
+          code: o.code,
+          status: o.status,
+          createdAt: o.createdAt,
+          deliveryType: o.deliveryType,
+          address: o.address ?? null,
+          paymentPreference: o.paymentPreference,
+          subtotal: o.subtotal,
+          discountAmount: o.discountAmount,
+          estimatedTotal: o.estimatedTotal,
+          notes: o.notes ?? null,
+          items: o.items,
+        })),
+        reviews: customerReviews.map((r) => ({
+          productId: r.productId ?? null,
+          rating: r.rating,
+          title: r.title ?? null,
+          comment: r.comment,
+          status: r.status,
+          isVerifiedPurchase: r.isVerifiedPurchase,
+          createdAt: r.createdAt,
+        })),
+      };
+    }
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json;charset=utf-8',
@@ -300,7 +316,7 @@ export function AccountView({ initialTab = 'pedidos' }: AccountViewProps) {
               Minha Conta
             </h1>
             <p className="text-sm text-ink-soft">
-              Entre com seu Nome + WhatsApp (sem senha!) para acompanhar seus
+              Entre com seu WhatsApp + PIN de 6 dígitos para acompanhar seus
               pedidos em tempo real, gerenciar favoritos e avaliar produtos.
             </p>
             <Link

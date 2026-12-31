@@ -64,12 +64,32 @@ export async function PATCH(request: Request) {
     updateObj.business_hours = body.businessHours;
   if (body.announcementText !== undefined)
     updateObj.announcement_text = body.announcementText;
-  if (body.pixDiscountPercent !== undefined)
-    updateObj.pix_discount_percent = body.pixDiscountPercent;
-  if (body.freeDeliveryThreshold !== undefined)
-    updateObj.free_delivery_threshold = body.freeDeliveryThreshold;
-  if (body.deliveryFee !== undefined)
-    updateObj.default_delivery_fee = body.deliveryFee;
+  if (body.pixDiscountPercent !== undefined) {
+    const val = Number(body.pixDiscountPercent);
+    if (Number.isFinite(val)) {
+      updateObj.pix_discount_percent = Math.max(0, Math.min(50, val));
+    }
+  }
+  if (body.freeDeliveryThreshold !== undefined) {
+    if (body.freeDeliveryThreshold === null) {
+      updateObj.free_delivery_threshold = null;
+    } else {
+      const val = Number(body.freeDeliveryThreshold);
+      if (Number.isFinite(val) && val >= 0) {
+        updateObj.free_delivery_threshold = val;
+      }
+    }
+  }
+  if (body.deliveryFee !== undefined) {
+    if (body.deliveryFee === null) {
+      updateObj.default_delivery_fee = null;
+    } else {
+      const val = Number(body.deliveryFee);
+      if (Number.isFinite(val) && val >= 0) {
+        updateObj.default_delivery_fee = val;
+      }
+    }
+  }
   if (body.pickupEnabled !== undefined)
     updateObj.pickup_enabled = body.pickupEnabled;
   if (body.deliveryEnabled !== undefined)

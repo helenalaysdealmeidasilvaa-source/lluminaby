@@ -1,16 +1,19 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertCircle,
   CheckCircle2,
-  MessageCircle,
+  Lock,
   ShoppingBag,
   Sparkles,
   UserCheck,
 } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
+import { isValidPin } from '@/lib/customerAuth';
 import {
+  digitsOnly,
   formatBRL,
   formatDateBR,
   ORDER_STATUS_META,
@@ -18,7 +21,12 @@ import {
 } from '@/lib/format';
 
 export function OrderConfirmationView({ codigo }: { codigo: string }) {
-  const { hydrated, orders, customerSession } = useLuminaStore();
+  const { hydrated, orders, customerSession, loginCustomer } = useLuminaStore();
+
+  const [pin, setPin] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [creatingAccount, setCreatingAccount] = useState(false);
+  const [accountError, setAccountError] = useState<string | null>(null);
 
   const order = useMemo(
     () =>
@@ -72,6 +80,56 @@ export function OrderConfirmationView({ codigo }: { codigo: string }) {
 
   const statusMeta = ORDER_STATUS_META[order.status];
   const loginHref = `/entrar?nome=${encodeURIComponent(order.customerName)}&whatsapp=${encodeURIComponent(order.customerWhatsapp)}&next=${encodeURIComponent('/minha-conta')}`;
+
+  const handleQuickCreatePin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAccountError(null);
+    if (!isValidPin(pin)) {
+      setAccountError('Digite um PIN com exatamente 6 números.');
+      return;
+    }
+    if (confirmPin !== pin) {
+      setAccountError('Os PINs digitados não coincidem.');
+      return;
+    }
+
+    setCreatingAccount(true);
+    try {
+      const res = await fetch('/api/auth/customer/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: order.customerName,
+          whatsapp: order.customerWhatsapp,
+          pin,
+          confirmPin,
+          marketingOptIn: order.whatsappConsent,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        customer?: {
+          id: string;
+          fullName: string;
+          whatsapp: string;
+          verified: boolean;
+          marketingOptIn: boolean;
+        };
+      };
+      if (!res.ok || !data.ok || !data.customer) {
+        setAccountError(data.error || 'Não foi possível criar seu PIN agora.');
+        return;
+      }
+      loginCustomer(data.customer);
+      setPin('');
+      setConfirmPin('');
+    } catch {
+      setAccountError('Falha ao conectar. Tente novamente.');
+    } finally {
+      setCreatingAccount(false);
+    }
+  };
 
   return (
     <div className="bg-blush-50 min-h-[75vh] px-4 py-10 sm:py-14">
@@ -215,41 +273,118 @@ export function OrderConfirmationView({ codigo }: { codigo: string }) {
           )}
         </div>
 
-        {/* Oferta de conta simples */}
-        <div className="lumina-card bg-gradient-to-br from-blush-100 via-pearl to-blush-200/50 p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-rose-gold">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Acompanhe em tempo real
-            </p>
-            <h3 className="font-serif text-2xl font-semibold text-ink">
-              {customerSession
-                ? 'Veja o andamento na sua conta'
-                : 'Acompanhe este pedido com seu WhatsApp'}
-            </h3>
-            <p className="text-xs text-ink-soft max-w-md">
-              {customerSession
-                ? 'Sempre que a lojista atualizar o status do seu pedido, ele aparecerá em Meus Pedidos.'
-                : 'Entre usando o mesmo Nome + WhatsApp deste pedido para acompanhar o status e avaliar seus produtos depois.'}
+        {/* Criação rápida de PIN de 6 dígitos (1 clique) ou acesso à conta */}
+        {customerSession ? (
+          <div className="lumina-card bg-gradient-to-br from-blush-100 via-pearl to-blush-200/50 p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-rose-gold">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Acompanhe em tempo real
+              </p>
+              <h3 className="font-serif text-2xl font-semibold text-ink">
+                Veja o andamento na sua conta
+              </h3>
+              <p className="text-xs text-ink-soft max-w-md">
+                Sempre que a lojista atualizar o status do seu pedido, ele aparecerá em Meus Pedidos.
+              </p>
+            </div>
+            <Link
+              href="/minha-conta"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-plum px-6 text-xs font-extrabold uppercase tracking-wider text-pearl hover:bg-ink"
+            >
+              <UserCheck className="h-4 w-4" aria-hidden="true" />
+              Ir para minha conta
+            </Link>
+          </div>
+        ) : (
+          <div className="lumina-card bg-gradient-to-br from-blush-100 via-pearl to-blush-200/50 p-6 space-y-4">
+            <div className="space-y-1">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-rose-gold">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                Acompanhe este pedido
+              </p>
+              <h3 className="font-serif text-2xl font-semibold text-ink">
+                Crie um PIN de 6 dígitos com os dados deste pedido
+              </h3>
+              <p className="text-xs text-ink-soft">
+                Usaremos <strong className="text-ink">{order.customerName}</strong> e{' '}
+                <strong className="text-ink">{order.customerWhatsapp}</strong> para criar sua conta e vincular este pedido automaticamente.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleQuickCreatePin}
+              className="grid gap-3 sm:grid-cols-12 sm:items-end"
+            >
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="confirm-pin"
+                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-soft"
+                >
+                  PIN (6 dígitos)
+                </label>
+                <input
+                  id="confirm-pin"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(digitsOnly(e.target.value).slice(0, 6))}
+                  placeholder="000000"
+                  className="h-11 w-full rounded-full bg-pearl px-3 text-center font-mono text-base font-extrabold tracking-[0.25em] text-plum lumina-border-rose focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="confirm-pin-repeat"
+                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-ink-soft"
+                >
+                  Confirmar PIN
+                </label>
+                <input
+                  id="confirm-pin-repeat"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={confirmPin}
+                  onChange={(e) =>
+                    setConfirmPin(digitsOnly(e.target.value).slice(0, 6))
+                  }
+                  placeholder="000000"
+                  className="h-11 w-full rounded-full bg-pearl px-3 text-center font-mono text-base font-extrabold tracking-[0.25em] text-plum lumina-border-rose focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-6">
+                <button
+                  type="submit"
+                  disabled={creatingAccount}
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-plum px-5 text-xs font-extrabold uppercase tracking-wider text-pearl hover:bg-ink disabled:opacity-60 cursor-pointer"
+                >
+                  {creatingAccount ? 'Criando...' : 'Criar meu PIN e acompanhar pedido'}
+                </button>
+              </div>
+            </form>
+
+            {accountError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-2xl bg-danger/10 px-3.5 py-2.5 text-xs font-bold text-danger"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{accountError}</span>
+              </div>
+            )}
+
+            <p className="text-xs text-ink-soft">
+              Já tem conta?{' '}
+              <Link href={loginHref} className="font-bold text-rose-500 hover:underline">
+                Entrar com meu WhatsApp e PIN
+              </Link>
             </p>
           </div>
-          <Link
-            href={customerSession ? '/minha-conta' : loginHref}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-plum px-6 text-xs font-extrabold uppercase tracking-wider text-pearl hover:bg-ink"
-          >
-            {customerSession ? (
-              <>
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
-                Ir para minha conta
-              </>
-            ) : (
-              <>
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Entrar com meu WhatsApp
-              </>
-            )}
-          </Link>
-        </div>
+        )}
 
         <div className="text-center">
           <Link

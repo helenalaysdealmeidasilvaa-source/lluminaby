@@ -29,7 +29,10 @@ function withNoIndex(res: NextResponse): NextResponse {
 export async function middleware(request: NextRequest) {
   const host = request.headers.get('host')?.split(':')[0]?.toLowerCase() ?? '';
   const storeHost = process.env.NEXT_PUBLIC_STORE_HOST?.trim().toLowerCase() ?? '';
-  const adminHost = process.env.NEXT_PUBLIC_ADMIN_HOST?.trim().toLowerCase() ?? '';
+  const adminHost =
+    (process.env.ADMIN_HOST || process.env.NEXT_PUBLIC_ADMIN_HOST)
+      ?.trim()
+      .toLowerCase() ?? '';
   const hasSeparateHosts = Boolean(storeHost && adminHost);
 
   const { pathname } = request.nextUrl;
@@ -91,7 +94,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Modo local / preview (sem NEXT_PUBLIC_STORE_HOST + NEXT_PUBLIC_ADMIN_HOST)
+  // Modo local / preview (sem NEXT_PUBLIC_STORE_HOST + ADMIN_HOST)
   if (isAdminApi) {
     if (isAdminAuthApi) {
       return withNoIndex(NextResponse.next());

@@ -40,9 +40,9 @@ export default function PerguntasFrequentesPage() {
       },
       {
         id: 'conta',
-        question: 'Como funciona a conta sem senha?',
+        question: 'Como entro na minha conta?',
         answer:
-          'Basta informar seu nome e WhatsApp e confirmar um código de 6 dígitos (no protótipo demonstrativo: 123456). Assim você acompanha seus pedidos em tempo real e acessa favoritos.',
+          'Basta cadastrar seu Nome completo, WhatsApp e criar um PIN de 6 dígitos. Nas próximas visitas, entre com WhatsApp + PIN para acompanhar pedidos em tempo real e acessar favoritos. Se esquecer o PIN, chame a loja que redefinimos para você na hora.',
       },
       {
         id: 'avaliacoes',

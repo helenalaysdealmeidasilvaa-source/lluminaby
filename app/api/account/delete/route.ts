@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
+import {
+  deleteDemoCustomer,
+  DEMO_CUSTOMER_COOKIE,
+} from '@/lib/demoCustomersStore';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
@@ -47,10 +52,22 @@ export async function POST(request: Request) {
 
   const adminClient = createAdminSupabaseClient();
   if (!adminClient || !getSupabasePublicConfig()) {
-    return NextResponse.json({
+    const cookieStore = await cookies();
+    const demoId = cookieStore.get(DEMO_CUSTOMER_COOKIE)?.value;
+    if (demoId) {
+      deleteDemoCustomer(demoId);
+    }
+    const res = NextResponse.json({
       ok: true,
       mode: 'demo',
     });
+    res.cookies.set(DEMO_CUSTOMER_COOKIE, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 0,
+    });
+    return res;
   }
 
   const userId = await resolveAuthenticatedUserId(request);
@@ -71,6 +88,15 @@ export async function POST(request: Request) {
   }
 
   await adminClient.auth.admin.deleteUser(userId);
+
+  const ssrClient = await createServerSupabaseClient();
+  if (ssrClient) {
+    try {
+      await ssrClient.auth.signOut();
+    } catch {
+      // Ignora erro de logout após remoção do usuário
+    }
+  }
 
   const ordersAnonymized =
     rpcData && typeof rpcData === 'object' && 'orders_anonymized' in rpcData

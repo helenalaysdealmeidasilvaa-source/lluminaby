@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   ShoppingBag,
   Tag,
+  Users,
   X,
 } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
@@ -23,6 +24,7 @@ import { cn } from '@/lib/format';
 const ADMIN_NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/pedidos', label: 'Pedidos', icon: ShoppingBag },
+  { href: '/admin/clientes', label: 'Clientes', icon: Users },
   { href: '/admin/produtos', label: 'Produtos', icon: Package },
   { href: '/admin/avaliacoes', label: 'Avaliações', icon: MessageSquareHeart },
   { href: '/admin/cupons', label: 'Cupons', icon: Tag },

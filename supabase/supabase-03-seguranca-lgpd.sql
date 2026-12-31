@@ -156,14 +156,16 @@ end;
 $$;
 
 -- Limpa o contador após login bem-sucedido
+drop function if exists public.reset_rate_limit(text);
 create or replace function public.reset_rate_limit(p_key text)
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 begin
   delete from public.rate_limits where rate_key = p_key;
+  return jsonb_build_object('ok', true);
 end;
 $$;
 

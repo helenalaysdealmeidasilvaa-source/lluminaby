@@ -24,7 +24,7 @@ function getSessionSecret(): string {
     Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
   const hasProductionHosts =
     Boolean(process.env.NEXT_PUBLIC_STORE_HOST) &&
-    Boolean(process.env.NEXT_PUBLIC_ADMIN_HOST);
+    Boolean(process.env.ADMIN_HOST || process.env.NEXT_PUBLIC_ADMIN_HOST);
 
   if (hasSupabase || hasProductionHosts) {
     throw new Error(

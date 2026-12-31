@@ -152,7 +152,7 @@ export async function POST(request: Request) {
     // Modo demo local (sem Supabase)
     const hasProductionHosts =
       Boolean(process.env.NEXT_PUBLIC_STORE_HOST) &&
-      Boolean(process.env.NEXT_PUBLIC_ADMIN_HOST);
+      Boolean(process.env.ADMIN_HOST || process.env.NEXT_PUBLIC_ADMIN_HOST);
     const demoEmail =
       process.env.ADMIN_DEMO_EMAIL?.trim().toLowerCase() ||
       (!hasProductionHosts ? 'admin@lumina.demo' : '');
@@ -216,7 +216,11 @@ export async function POST(request: Request) {
     );
   }
 
-  await Promise.all([resetRateLimit(ipKey), resetRateLimit(emailKey)]);
+  try {
+    await Promise.all([resetRateLimit(ipKey), resetRateLimit(emailKey)]);
+  } catch {
+    // Falha ao limpar rate limit não deve bloquear login já autenticado
+  }
 
   const token = await signAdminSession({
     sub: authUser.userId,

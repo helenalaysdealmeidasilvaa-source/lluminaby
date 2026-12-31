@@ -366,6 +366,34 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
       if (remoteCoupons) {
         setCoupons(remoteCoupons);
       }
+
+      try {
+        const meRes = await fetch('/api/auth/customer/me', { cache: 'no-store' });
+        if (meRes.ok) {
+          const meJson = (await meRes.json()) as {
+            customer?: CustomerSession | null;
+            orders?: Order[];
+          };
+          if (!active) return;
+          if (meJson.customer) {
+            setCustomerSession(meJson.customer);
+          }
+          if (Array.isArray(meJson.orders) && meJson.orders.length > 0) {
+            setOrders((prev) => {
+              const map = new Map<string, Order>();
+              for (const ord of meJson.orders!) map.set(ord.id, ord);
+              for (const ord of prev) {
+                if (!map.has(ord.id)) map.set(ord.id, ord);
+              }
+              return Array.from(map.values()).sort((a, b) =>
+                b.createdAt.localeCompare(a.createdAt)
+              );
+            });
+          }
+        }
+      } catch {
+        // Ignora erro de sincronização opcional de sessão
+      }
     })();
     return () => {
       active = false;
@@ -712,9 +740,39 @@ export function LuminaStoreProvider({ children }: { children: React.ReactNode })
   }, []);
 
   const logoutCustomer = useCallback(() => {
+    void fetch('/api/auth/customer/logout', { method: 'POST' }).catch(() => {});
     setCustomerSession(null);
     showToast('Você saiu da sua conta.', 'info');
   }, [showToast]);
+
+  // Sincroniza pedidos vinculados à cliente logo após login no Supabase
+  useEffect(() => {
+    if (!hydrated || !supabaseEnabled || !customerSession?.id) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/customer/me', { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const json = (await res.json()) as { orders?: Order[] };
+        if (!active || !Array.isArray(json.orders) || json.orders.length === 0) return;
+        setOrders((prev) => {
+          const map = new Map<string, Order>();
+          for (const ord of json.orders!) map.set(ord.id, ord);
+          for (const ord of prev) {
+            if (!map.has(ord.id)) map.set(ord.id, ord);
+          }
+          return Array.from(map.values()).sort((a, b) =>
+            b.createdAt.localeCompare(a.createdAt)
+          );
+        });
+      } catch {
+        // Ignora falha transitória de sincronização
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [hydrated, supabaseEnabled, customerSession?.id]);
 
   const anonymizeAndDeleteCustomerData = useCallback((): {
     ordersAnonymized: number;
