@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
+  Minus,
+  Plus,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
@@ -73,6 +75,7 @@ export function HeroShowcase() {
   );
   const [sheenKey, setSheenKey] = useState(0);
   const [heartPopKey, setHeartPopKey] = useState(0);
+  const [quantity, setQuantity] = useState(1);
 
   // Refs de DOM & controle imperativo (60fps fora do React)
   const sectionRef = useRef<HTMLElement>(null);
@@ -111,6 +114,11 @@ export function HeroShowcase() {
   const activeProduct = heroProducts[safeIndex];
   const displayProduct = heroProducts[safeTextIndex] ?? activeProduct;
   const theme = activeProduct?.heroTheme ?? DEFAULT_HERO_THEME;
+
+  // Reseta a quantidade ao trocar de slide
+  useEffect(() => {
+    setQuantity(1);
+  }, [safeIndex]);
 
   // Sincroniza keyword inicial se lista mudar antes de interação
   useEffect(() => {
@@ -601,7 +609,7 @@ export function HeroShowcase() {
   const outOfStock = activeProduct.stock <= 0;
   const sealLabel = displayProduct.badge || 'Destaque';
 
-  const handleAddToBag = () => {
+  const handleAddToBag = (qty = 1) => {
     resetAutoplayTimer();
     const activeLayer = productLayerRefs.current[safeIndex];
     const sourceImg = activeLayer?.querySelector('img') ?? floatRef.current;
@@ -610,7 +618,7 @@ export function HeroShowcase() {
       imageSrc: activeProduct.imageCutout || activeProduct.imageOriginal,
       imageAlt: activeProduct.name,
       onLand: () => {
-        addToCart(activeProduct.id, firstVariantId, 1, { openDrawer: false });
+        addToCart(activeProduct.id, firstVariantId, qty, { openDrawer: false });
       },
     });
   };
@@ -682,7 +690,7 @@ export function HeroShowcase() {
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       style={heroStyle}
-      className="lumina-hero-theme lumina-grain relative flex w-full flex-col justify-between overflow-x-clip overflow-y-hidden border-b border-rose-gold/15 outline-none lg:min-h-[92svh]"
+      className="lumina-hero-theme lumina-grain relative -mt-[62px] flex min-h-[calc(100svh-28px)] w-full flex-col justify-between overflow-x-clip overflow-y-hidden border-b border-rose-gold/15 pb-[78px] pt-[62px] outline-none lg:mt-0 lg:min-h-[92svh] lg:pb-0 lg:pt-0"
     >
       {/* Reflexo de luz diagonal sutil no fundo da Hero a cada troca de slide */}
       {sheenKey > 0 && (
@@ -734,22 +742,26 @@ export function HeroShowcase() {
       </div>
 
       {/* Palco principal */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 px-4 pb-6 pt-8 sm:px-6 md:pt-10 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-4">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 auto-rows-min content-center items-center gap-y-6 px-4 pb-2 pt-1 sm:px-6 lg:auto-rows-auto lg:content-normal lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-4 lg:pt-10">
         {/* Coluna Esquerda: Informações e CTAs */}
-        <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-5 lg:items-start lg:text-left space-y-4">
+        <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-5 lg:items-start lg:text-left space-y-2 lg:space-y-4">
           <div
             ref={(el) => {
               introItemRefs.current[0] = el;
             }}
-            className="flex items-center gap-3"
+            className="flex items-center justify-center lg:justify-start gap-2.5 lg:gap-3"
           >
-            <span className="inline-flex h-11 min-w-[44px] items-center justify-center rounded-full bg-pearl px-3.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-rose-gold lumina-shadow lumina-border-rose">
+            <span className="inline-flex h-7 lg:h-11 lg:min-w-[44px] items-center justify-center gap-1 rounded-full bg-[#FBE4E7]/90 lg:bg-pearl px-3 lg:px-3.5 text-[10px] font-extrabold uppercase tracking-[0.14em] lg:tracking-[0.16em] text-[#4A1C2B] lg:text-rose-gold border border-white/70 lg:lumina-border-rose shadow-xs lg:lumina-shadow">
+              {sealLabel.toLowerCase().includes('favorito') && (
+                <Heart className="h-3 w-3 lg:hidden" aria-hidden="true" />
+              )}
               {sealLabel}
             </span>
+            <span className="h-3.5 w-px bg-rose-gold/25 lg:hidden" aria-hidden="true" />
             <span className="inline-block overflow-hidden">
               <span
                 ref={metaTextRef}
-                className="inline-block text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-soft"
+                className="inline-block text-[10px] lg:text-[11px] font-extrabold uppercase tracking-[0.16em] lg:tracking-[0.2em] text-ink-soft"
               >
                 {displayProduct.brand} · {displayProduct.category}
               </span>
@@ -760,9 +772,9 @@ export function HeroShowcase() {
             ref={(el) => {
               introItemRefs.current[1] = el;
             }}
-            className="overflow-hidden pb-1"
+            className="overflow-hidden pb-0.5 lg:pb-1"
           >
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-semibold leading-[0.98] tracking-tight text-ink">
+            <h1 className="font-serif text-[27px] sm:text-[32px] lg:text-[56px] font-semibold leading-[1.06] lg:leading-[0.98] tracking-tight text-ink line-clamp-2 lg:line-clamp-none max-w-[330px] lg:max-w-none">
               <span ref={titleTextRef} className="inline-block will-change-transform">
                 {displayProduct.name}
               </span>
@@ -773,7 +785,7 @@ export function HeroShowcase() {
             ref={(el) => {
               introItemRefs.current[2] = el;
             }}
-            className="max-w-md text-sm sm:text-[15px] leading-relaxed text-ink-soft"
+            className="max-w-[310px] lg:max-w-md text-[13px] lg:text-[15px] leading-[1.4] lg:leading-relaxed text-ink-soft line-clamp-2 lg:line-clamp-none"
           >
             {displayProduct.shortDescription}
           </p>
@@ -782,7 +794,7 @@ export function HeroShowcase() {
             ref={(el) => {
               introItemRefs.current[3] = el;
             }}
-            className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-1 overflow-hidden"
+            className="flex flex-wrap items-baseline justify-center lg:justify-start gap-x-2.5 gap-y-1 pt-0.5 lg:pt-1 overflow-hidden"
           >
             {(() => {
               const hp = getEffectivePrice(displayProduct);
@@ -790,7 +802,7 @@ export function HeroShowcase() {
                 <>
                   <span
                     ref={priceTextRef}
-                    className="inline-block text-3xl font-extrabold tracking-tight text-plum will-change-transform whitespace-nowrap tabular-nums shrink-0"
+                    className="inline-block text-[28px] lg:text-3xl font-extrabold tracking-tight text-[#4A1C2B] lg:text-plum will-change-transform whitespace-nowrap tabular-nums shrink-0"
                   >
                     {formatBRL(hp.currentPrice)}
                   </span>
@@ -813,128 +825,230 @@ export function HeroShowcase() {
             ref={(el) => {
               introItemRefs.current[4] = el;
             }}
-            className="flex flex-wrap items-center justify-center gap-3 pt-2 lg:justify-start"
+            className="flex w-full flex-col items-center gap-3 pt-1 lg:flex-row lg:flex-wrap lg:items-start lg:justify-start lg:pt-2"
           >
-            <button
-              key={`cta-${sheenKey}`}
-              type="button"
-              disabled={outOfStock}
-              onClick={handleAddToBag}
-              className={cn(
-                'lumina-sheen-btn inline-flex h-12 items-center justify-center gap-2 rounded-full bg-plum px-7 text-xs font-extrabold uppercase tracking-[0.14em] text-pearl transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink lumina-shadow-lg disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer',
-                sheenKey > 0 && 'lumina-sheen-flash'
-              )}
-            >
-              <ShoppingBag className="relative z-10 h-4 w-4" aria-hidden="true" />
-              <span className="relative z-10">
-                {outOfStock ? 'Esgotado' : 'Adicionar à sacola'}
-              </span>
-            </button>
+            {/* Mobile: linha única com seletor de quantidade + CTA */}
+            <div className="flex w-full max-w-[348px] items-center gap-2.5 lg:hidden">
+              <div className="inline-flex h-12 shrink-0 items-center justify-between gap-2.5 rounded-full border border-white/80 bg-[#FBEAE8]/95 px-3.5 text-ink shadow-xs">
+                <button
+                  type="button"
+                  disabled={outOfStock || quantity <= 1}
+                  onClick={() => {
+                    resetAutoplayTimer();
+                    setQuantity((q) => Math.max(1, q - 1));
+                  }}
+                  aria-label="Diminuir quantidade"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink transition-opacity disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <span className="min-w-[18px] text-center text-sm font-extrabold tabular-nums">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  disabled={outOfStock || quantity >= Math.max(1, activeProduct.stock)}
+                  onClick={() => {
+                    resetAutoplayTimer();
+                    setQuantity((q) => Math.min(Math.max(1, activeProduct.stock), q + 1));
+                  }}
+                  aria-label="Aumentar quantidade"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink transition-opacity disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
 
-            <Link
-              href={`/produto/${activeProduct.slug}`}
-              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-pearl/85 px-6 text-xs font-bold uppercase tracking-[0.12em] text-ink lumina-border-rose backdrop-blur-sm transition-colors hover:bg-pearl"
-            >
-              Ver detalhes
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => {
-                resetAutoplayTimer();
-                toggleFavorite(activeProduct.id);
-                setHeartPopKey((k) => k + 1);
-              }}
-              aria-label={isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-pearl/85 text-ink lumina-border-rose transition-transform duration-200 hover:scale-105 hover:bg-pearl cursor-pointer"
-            >
-              <Heart
-                key={heartPopKey}
+              <button
+                key={`cta-m-${sheenKey}`}
+                type="button"
+                disabled={outOfStock}
+                onClick={() => handleAddToBag(quantity)}
                 className={cn(
-                  'h-5 w-5 transition-colors',
-                  heartPopKey > 0 && 'animate-heart-pop',
-                  isFav ? 'fill-rose-500 text-rose-500' : 'text-ink-soft'
+                  'lumina-sheen-btn inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#4A1C2B] px-4 text-[13px] font-bold tracking-[0.02em] text-pearl shadow-[0_10px_24px_rgba(74,28,43,0.22)] transition-all duration-300 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap',
+                  sheenKey > 0 && 'lumina-sheen-flash'
                 )}
-                aria-hidden="true"
-              />
-            </button>
+              >
+                <ShoppingBag className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">
+                  {outOfStock ? 'Esgotado' : 'Adicionar à sacola'}
+                </span>
+              </button>
+            </div>
+
+            {/* Desktop: congelado */}
+            <div className="hidden lg:flex flex-wrap items-center justify-start gap-3">
+              <button
+                key={`cta-${sheenKey}`}
+                type="button"
+                disabled={outOfStock}
+                onClick={() => handleAddToBag(1)}
+                className={cn(
+                  'lumina-sheen-btn inline-flex h-12 items-center justify-center gap-2 rounded-full bg-plum px-7 text-xs font-extrabold uppercase tracking-[0.14em] text-pearl transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink lumina-shadow-lg disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer',
+                  sheenKey > 0 && 'lumina-sheen-flash'
+                )}
+              >
+                <ShoppingBag className="relative z-10 h-4 w-4" aria-hidden="true" />
+                <span className="relative z-10">
+                  {outOfStock ? 'Esgotado' : 'Adicionar à sacola'}
+                </span>
+              </button>
+
+              <Link
+                href={`/produto/${activeProduct.slug}`}
+                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-pearl/85 px-6 text-xs font-bold uppercase tracking-[0.12em] text-ink lumina-border-rose backdrop-blur-sm transition-colors hover:bg-pearl"
+              >
+                Ver detalhes
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  resetAutoplayTimer();
+                  toggleFavorite(activeProduct.id);
+                  setHeartPopKey((k) => k + 1);
+                }}
+                aria-label={isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-pearl/85 text-ink lumina-border-rose transition-transform duration-200 hover:scale-105 hover:bg-pearl cursor-pointer"
+              >
+                <Heart
+                  key={heartPopKey}
+                  className={cn(
+                    'h-5 w-5 transition-colors',
+                    heartPopKey > 0 && 'animate-heart-pop',
+                    isFav ? 'fill-rose-500 text-rose-500' : 'text-ink-soft'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Coluna Central/Direita: Palavra gigante mascarada + Produto 2.5D/3D */}
-        <div className="order-1 relative flex h-[320px] items-center justify-center sm:h-[400px] lg:order-2 lg:col-span-7 lg:h-[520px]">
-          {/* Palavra gigante em Cormorant Garamond com parallax oposto */}
-          <div
-            ref={giantParallaxRef}
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-0 z-[1] flex items-center justify-center overflow-hidden will-change-transform"
-          >
-            <div ref={giantRef} className="inline-flex">
-              <span className="inline-flex font-serif italic font-semibold uppercase tracking-[-0.02em] leading-none text-pearl/85 drop-shadow-[0_12px_36px_rgba(74,37,48,0.08)] text-[clamp(76px,17vw,220px)]">
-                {Array.from(displayedKeyword).map((char, i) => (
-                  <span
-                    key={`${displayedKeyword}-${i}`}
-                    className="inline-flex overflow-hidden px-[0.02em] pb-[0.08em]"
-                  >
-                    <span className="hero-giant-ch inline-block will-change-transform">
-                      {char === ' ' ? '\u00A0' : char}
-                    </span>
-                  </span>
-                ))}
-              </span>
-            </div>
-          </div>
-
-          {/* Wrapper 3D com perspective 1400px */}
-          <div
-            ref={productStageRef}
-            className="relative z-[2] h-[270px] w-[270px] sm:h-[340px] sm:w-[340px] lg:h-[430px] lg:w-[430px] will-change-transform"
-            style={{ perspective: '1400px' }}
-          >
+        <div className="order-1 relative flex flex-col items-center justify-center lg:order-2 lg:col-span-7 lg:block">
+          <div className="relative flex h-[252px] w-full items-center justify-center sm:h-[278px] lg:h-[520px]">
+            {/* Palavra gigante em Cormorant Garamond com parallax oposto */}
             <div
-              ref={floatRef}
-              className="relative h-full w-full will-change-transform"
-              style={{ transformStyle: 'preserve-3d' }}
+              ref={giantParallaxRef}
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 z-[1] flex items-center justify-center overflow-hidden will-change-transform"
             >
-              {heroProducts.map((product, idx) => (
-                <div
-                  key={product.id}
-                  ref={(el) => {
-                    productLayerRefs.current[idx] = el;
-                  }}
-                  style={{ opacity: idx === safeIndex ? 1 : 0 }}
-                  className={cn(
-                    'absolute inset-0 flex items-center justify-center will-change-transform',
-                    idx !== safeIndex && 'pointer-events-none'
-                  )}
-                >
-                  <img
-                    src={product.imageCutout || product.imageOriginal}
-                    alt={product.name}
-                    draggable={false}
-                    className="max-h-full max-w-full select-none object-contain drop-shadow-[0_26px_42px_rgba(74,37,48,0.22)]"
-                  />
-                </div>
-              ))}
+              <div ref={giantRef} className="inline-flex">
+                <span className="inline-flex font-serif italic font-semibold uppercase tracking-[-0.02em] leading-none text-[#D6AEB4]/40 lg:text-pearl/85 drop-shadow-[0_12px_36px_rgba(74,37,48,0.08)] text-[clamp(74px,21vw,112px)] lg:text-[clamp(76px,17vw,220px)]">
+                  {Array.from(displayedKeyword).map((char, i) => (
+                    <span
+                      key={`${displayedKeyword}-${i}`}
+                      className="inline-flex overflow-hidden px-[0.02em] pb-[0.08em]"
+                    >
+                      <span className="hero-giant-ch inline-block will-change-transform">
+                        {char === ' ' ? '\u00A0' : char}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              </div>
             </div>
+
+            {/* Wrapper 3D com perspective 1400px */}
+            <div
+              ref={productStageRef}
+              className="relative z-[2] h-[212px] w-[224px] translate-y-1 sm:h-[235px] sm:w-[245px] lg:h-[430px] lg:w-[430px] lg:translate-y-0 will-change-transform"
+              style={{ perspective: '1400px' }}
+            >
+              <div
+                ref={floatRef}
+                className="relative h-full w-full will-change-transform"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                {heroProducts.map((product, idx) => (
+                  <div
+                    key={product.id}
+                    ref={(el) => {
+                      productLayerRefs.current[idx] = el;
+                    }}
+                    style={{ opacity: idx === safeIndex ? 1 : 0 }}
+                    className={cn(
+                      'absolute inset-0 flex items-center justify-center will-change-transform',
+                      idx !== safeIndex && 'pointer-events-none'
+                    )}
+                  >
+                    <img
+                      src={product.imageCutout || product.imageOriginal}
+                      alt={product.name}
+                      draggable={false}
+                      className="max-h-full max-w-full select-none object-contain drop-shadow-[0_26px_42px_rgba(74,37,48,0.22)]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Pedestal cilíndrico minimalista (somente mobile) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 left-1/2 z-[1] h-[36px] w-[196px] -translate-x-1/2 lg:hidden"
+            >
+              <div
+                className="absolute inset-x-0 top-[10px] h-[25px] shadow-[0_12px_22px_rgba(74,28,43,0.16)]"
+                style={{
+                  borderRadius: '0 0 98px 98px / 0 0 14px 14px',
+                  background:
+                    'linear-gradient(90deg, color-mix(in srgb, var(--bgDeep) 50%, #f3d2d7) 0%, color-mix(in srgb, var(--bgB) 88%, white) 48%, color-mix(in srgb, var(--bgDeep) 54%, #e8c2c8) 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-x-0 top-0 h-[19px] rounded-[50%] border border-white/65"
+                style={{
+                  background:
+                    'linear-gradient(180deg, color-mix(in srgb, var(--glow) 92%, white), color-mix(in srgb, var(--bgA) 58%, white))',
+                }}
+              />
+            </div>
+
+            {/* Sombra rosada difusa sincronizada (desktop) */}
+            <div
+              ref={shadowRef}
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute bottom-6 left-1/2 z-[1] h-7 w-[330px] -translate-x-1/2 rounded-full blur-[6px]"
+              style={{
+                background:
+                  'radial-gradient(closest-side, color-mix(in srgb, var(--plum) 24%, transparent), color-mix(in srgb, var(--bgDeep) 12%, transparent) 62%, transparent 100%)',
+              }}
+            />
           </div>
 
-          {/* Sombra rosada difusa sincronizada */}
-          <div
-            ref={shadowRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-1/2 z-[1] h-7 w-[220px] -translate-x-1/2 rounded-full blur-[6px] sm:w-[270px] lg:bottom-6 lg:w-[330px]"
-            style={{
-              background:
-                'radial-gradient(closest-side, color-mix(in srgb, var(--plum) 24%, transparent), color-mix(in srgb, var(--bgDeep) 12%, transparent) 62%, transparent 100%)',
-            }}
-          />
+          {/* Indicadores de paginação mobile */}
+          <div className="mt-1.5 mb-1 flex items-center justify-center gap-2 lg:hidden">
+            {heroProducts.map((product, idx) => {
+              const selected = idx === safeIndex;
+              return (
+                <button
+                  key={`dot-${product.id}`}
+                  type="button"
+                  onClick={() => handleManualGo(idx)}
+                  aria-label={`Ver slide ${idx + 1}: ${product.name}`}
+                  aria-current={selected ? 'true' : undefined}
+                  className="-m-1.5 p-1.5 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={cn(
+                      'block rounded-full transition-all duration-300',
+                      selected
+                        ? 'h-2 w-2 bg-[#4A1C2B]'
+                        : 'h-1.5 w-1.5 bg-[#D8B4BB]'
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Trilho inferior: Setas, Miniaturas com pílula deslizante e contador 01 / 05 */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 pb-8 pt-2 sm:px-6 md:flex-row lg:px-8 lg:pb-10">
+      <div className="relative z-10 mx-auto hidden lg:flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-4 pb-8 pt-2 sm:px-6 md:flex-row lg:px-8 lg:pb-10">
         <div className="flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.18em] text-ink-soft">
           <Sparkles className="h-3.5 w-3.5 text-rose-gold" aria-hidden="true" />
           <span className="inline-flex overflow-hidden">

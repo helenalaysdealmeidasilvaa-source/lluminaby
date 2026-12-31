@@ -13,7 +13,7 @@ export function Footer() {
   const instagramUrl = `https://www.instagram.com/${instagramHandle.replace(/^@/, '')}/`;
 
   return (
-    <footer className="lumina-grain bg-plum text-pearl pb-24 md:pb-0">
+    <footer className="lumina-grain bg-plum text-pearl pb-24 lg:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Coluna Marca */}

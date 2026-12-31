@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import {
   Minus,
@@ -45,12 +46,55 @@ export function CartDrawer() {
     ok: boolean;
     text: string;
   } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const savedScrollYRef = useRef(0);
 
-  // Fecha com Escape e bloqueia scroll do body enquanto aberta
+  // Controle suave de montagem/entrada/saída (portal)
+  useEffect(() => {
+    if (cartDrawerOpen) {
+      setMounted(true);
+      const raf = requestAnimationFrame(() => {
+        setVisible(true);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    setVisible(false);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [cartDrawerOpen]);
+
+  // Fecha com Escape e trava scroll real do body (Android Chrome + iOS Safari) enquanto aberta
   useEffect(() => {
     if (!cartDrawerOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+
+    const scrollY = window.scrollY;
+    savedScrollYRef.current = scrollY;
+
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'contain';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overscrollBehavior = 'contain';
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setCartDrawerOpen(false);
@@ -58,12 +102,24 @@ export function CartDrawer() {
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      window.scrollTo({
+        top: savedScrollYRef.current,
+        behavior: 'instant' as ScrollBehavior,
+      });
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [cartDrawerOpen, setCartDrawerOpen]);
 
-  if (!cartDrawerOpen) return null;
+  if (!mounted || typeof document === 'undefined') return null;
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,23 +134,39 @@ export function CartDrawer() {
       ? Math.max(0, freeDeliveryThreshold - cartSubtotal)
       : null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className="fixed inset-0 z-[60] flex items-end justify-center lg:items-stretch lg:justify-end"
       role="dialog"
       aria-modal="true"
       aria-label="Sacola de compras"
     >
       {/* Overlay */}
       <div
-        className="animate-overlay-in absolute inset-0 bg-plum/35 backdrop-blur-[2px]"
+        className={`absolute inset-0 bg-plum/45 backdrop-blur-[3px] lg:bg-plum/35 lg:backdrop-blur-[2px] transition-opacity duration-[280ms] ${
+          visible ? 'opacity-100' : 'opacity-0'
+        }`}
         onClick={() => setCartDrawerOpen(false)}
       />
 
-      {/* Gaveta */}
-      <aside className="animate-drawer-in relative flex h-full w-full max-w-[430px] flex-col bg-pearl lumina-shadow-lg">
+      {/* Mobile: Bottom Sheet | Desktop: Gaveta lateral congelada */}
+      <aside
+        className={`relative flex h-auto w-full max-h-[82dvh] flex-col overflow-hidden rounded-t-[28px] bg-[#FFFAF8] lumina-shadow-lg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform lg:h-full lg:max-h-none lg:max-w-[430px] lg:rounded-none lg:bg-pearl ${
+          visible
+            ? 'translate-y-0 lg:translate-x-0'
+            : 'translate-y-full lg:translate-y-0 lg:translate-x-full'
+        }`}
+      >
+        {/* Drag handle (mobile) */}
+        <div className="flex justify-center pt-3 pb-1 shrink-0 lg:hidden">
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-11 rounded-full bg-rose-gold/30"
+          />
+        </div>
+
         {/* Topo */}
-        <div className="flex items-center justify-between border-b border-rose-gold/15 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-rose-gold/15 px-5 py-3.5 lg:py-4 shrink-0">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blush-100 text-rose-500">
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -112,7 +184,7 @@ export function CartDrawer() {
             type="button"
             onClick={() => setCartDrawerOpen(false)}
             aria-label="Fechar sacola"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blush-50 text-ink transition-colors hover:bg-blush-200 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blush-100 text-plum ring-1 ring-rose-gold/15 transition-colors hover:bg-blush-200 lg:bg-blush-50 lg:text-ink lg:ring-0 cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -175,9 +247,9 @@ export function CartDrawer() {
         )}
 
         {/* Lista de itens */}
-        <div className="flex-1 overflow-y-auto lumina-scroll px-5 py-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain lumina-scroll px-5 py-4">
           {cart.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center py-10">
+            <div className="flex flex-col items-center justify-center text-center py-6 pb-[calc(24px+env(safe-area-inset-bottom))] lg:h-full lg:py-10">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blush-100 text-rose-gold mb-4">
                 <ShoppingBag className="h-8 w-8" aria-hidden="true" />
               </div>
@@ -328,7 +400,7 @@ export function CartDrawer() {
 
         {/* Rodapé / Cupom / Resumo */}
         {cart.length > 0 && (
-          <div className="border-t border-rose-gold/15 bg-pearl px-5 py-4 space-y-3.5">
+          <div className="border-t border-rose-gold/15 bg-pearl px-5 py-4 pb-[calc(16px+env(safe-area-inset-bottom))] lg:pb-4 space-y-3.5 shrink-0">
             {/* Cupom */}
             <div>
               {appliedCoupon ? (
@@ -430,6 +502,7 @@ export function CartDrawer() {
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }

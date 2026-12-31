@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus, ShoppingBag, Sparkles } from 'lucide-react';
 import { useLuminaStore } from '@/context/LuminaStoreContext';
 import { useMotionEnabled } from '@/hooks/useMotionEnabled';
 import { flyToBag } from '@/lib/flyToBag';
@@ -85,75 +85,75 @@ const SLOTS_BY_COUNT: Record<number, FloatingSlot[]> = {
   3: [
     {
       desktopClass: 'lg:left-[38%] lg:top-[16%]',
-      mobileClass: 'left-[8%] top-[10%]',
+      mobileClass: 'left-[3%] top-[24px]',
       rot: -8,
       depth: 18,
       amp: 8,
       speed: 0.72,
       phase: 0.4,
-      sizeClass: 'w-[104px] h-[128px] sm:w-[132px] sm:h-[164px] lg:w-[168px] lg:h-[210px]',
+      sizeClass: 'w-[104px] h-[130px] sm:w-[132px] sm:h-[164px] lg:w-[168px] lg:h-[210px]',
     },
     {
       desktopClass: 'lg:left-[56%] lg:top-[8%]',
-      mobileClass: 'left-[36%] top-[2%]',
+      mobileClass: 'left-[35%] top-[4px]',
       rot: 6,
       depth: 24,
       amp: 10,
       speed: 0.62,
       phase: 1.9,
-      sizeClass: 'w-[110px] h-[134px] sm:w-[140px] sm:h-[172px] lg:w-[178px] lg:h-[222px]',
+      sizeClass: 'w-[110px] h-[138px] sm:w-[140px] sm:h-[172px] lg:w-[178px] lg:h-[222px]',
     },
     {
       desktopClass: 'lg:left-[47%] lg:top-[44%]',
-      mobileClass: 'right-[6%] top-[14%]',
+      mobileClass: 'right-[3%] top-[22px]',
       rot: -4,
       depth: 14,
       amp: 7,
       speed: 0.85,
       phase: 3.1,
-      sizeClass: 'w-[104px] h-[126px] sm:w-[128px] sm:h-[158px] lg:w-[162px] lg:h-[198px]',
+      sizeClass: 'w-[104px] h-[130px] sm:w-[128px] sm:h-[158px] lg:w-[162px] lg:h-[198px]',
     },
   ],
   4: [
     {
       desktopClass: 'lg:left-[35%] lg:top-[12%]',
-      mobileClass: 'left-[4%] top-[6%]',
+      mobileClass: 'left-[0%] top-[32px]',
       rot: -9,
       depth: 16,
       amp: 8,
       speed: 0.72,
       phase: 0.2,
-      sizeClass: 'w-[92px] h-[112px] sm:w-[122px] sm:h-[150px] lg:w-[152px] lg:h-[190px]',
+      sizeClass: 'w-[84px] h-[124px] sm:w-[122px] sm:h-[150px] lg:w-[152px] lg:h-[190px]',
     },
     {
       desktopClass: 'lg:left-[52%] lg:top-[7%]',
-      mobileClass: 'left-[32%] top-[0%]',
+      mobileClass: 'left-[23%] top-[8px]',
       rot: 7,
       depth: 24,
       amp: 10,
       speed: 0.6,
       phase: 1.5,
-      sizeClass: 'w-[98px] h-[118px] sm:w-[126px] sm:h-[156px] lg:w-[158px] lg:h-[196px]',
+      sizeClass: 'w-[90px] h-[132px] sm:w-[126px] sm:h-[156px] lg:w-[158px] lg:h-[196px]',
     },
     {
       desktopClass: 'lg:left-[69%] lg:top-[18%]',
-      mobileClass: 'right-[4%] top-[8%]',
+      mobileClass: 'left-[50%] top-[24px]',
       rot: 10,
       depth: 20,
       amp: 7,
       speed: 0.82,
       phase: 2.8,
-      sizeClass: 'w-[92px] h-[110px] sm:w-[118px] sm:h-[146px] lg:w-[146px] lg:h-[182px]',
+      sizeClass: 'w-[86px] h-[120px] sm:w-[118px] sm:h-[146px] lg:w-[146px] lg:h-[182px]',
     },
     {
       desktopClass: 'lg:left-[44%] lg:top-[46%]',
-      mobileClass: 'left-[22%] top-[34%]',
+      mobileClass: 'right-[0%] top-[12px]',
       rot: -5,
       depth: 13,
       amp: 9,
       speed: 0.76,
       phase: 3.9,
-      sizeClass: 'w-[94px] h-[112px] sm:w-[120px] sm:h-[148px] lg:w-[148px] lg:h-[184px]',
+      sizeClass: 'w-[86px] h-[132px] sm:w-[120px] sm:h-[148px] lg:w-[148px] lg:h-[184px]',
     },
   ],
 };
@@ -188,7 +188,7 @@ export function NecessaireSection() {
   const { products, addToCart } = useLuminaStore();
   const { intensity } = useMotionEnabled();
 
-  const [activeIndex, setActiveIndex] = useState(1); // Inicia em "Pele Glow"
+  const [activeIndex, setActiveIndex] = useState(0); // Inicia sempre em "Skincare" (01 / 04)
   const [hoveredProductId, setHoveredProductId] = useState<string | null>(null);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -662,9 +662,9 @@ export function NecessaireSection() {
         style={{ clipPath: 'circle(0px at 50% 50%)' }}
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:min-h-[650px] lg:px-8 lg:py-12 flex flex-col justify-between">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-7 pb-[84px] sm:px-6 lg:min-h-[650px] lg:px-8 lg:py-12 flex flex-col justify-between">
         {/* Topo + Título inclinado com letras elásticas + Seletor de 4 categorias */}
-        <div className="flex flex-col gap-4 lg:max-w-[430px] relative z-20">
+        <div className="flex flex-col gap-3 lg:gap-4 lg:max-w-[430px] relative z-20">
           <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-ink-soft">
             <Sparkles className="h-3.5 w-3.5" style={{ color: activeCat.accent }} aria-hidden="true" />
             <span>Monte sua nécessaire</span>
@@ -679,7 +679,7 @@ export function NecessaireSection() {
             className="select-none"
             style={{ transform: 'rotate(-7deg)', transformOrigin: 'left top' }}
           >
-            <h2 className="font-serif italic font-semibold uppercase leading-[0.86] tracking-[-0.02em] text-ink text-[clamp(52px,9vw,106px)]">
+            <h2 className="font-serif italic font-semibold uppercase leading-[0.86] tracking-[0.02em] lg:tracking-[-0.02em] text-ink text-[54px] sm:text-[64px] lg:text-[clamp(52px,9vw,106px)]">
               {activeCat.headline.map((line, li) => (
                 <span
                   key={`${activeCat.id}-${li}`}
@@ -702,40 +702,49 @@ export function NecessaireSection() {
             </h2>
           </div>
 
-          <p className="max-w-sm text-sm leading-relaxed text-ink-soft pt-2 lg:pt-5">
+          <p className="max-w-[310px] lg:max-w-sm text-[13px] lg:text-sm leading-[1.45] lg:leading-relaxed text-ink-soft pt-1 lg:pt-5">
             {activeCat.description}
           </p>
 
-          <div
-            role="tablist"
-            aria-label="Categorias da nécessaire"
-            className="flex items-center gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible"
-          >
-            {CATEGORIES.map((cat, idx) => {
-              const isSelected = idx === activeIndex;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => switchCategory(idx)}
-                  className={cn(
-                    'shrink-0 rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] transition-all duration-300 cursor-pointer min-h-[40px]',
-                    isSelected
-                      ? 'bg-plum text-pearl lumina-shadow'
-                      : 'bg-pearl/80 text-ink lumina-border-rose hover:bg-pearl'
-                  )}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
+          <div>
+            <div
+              role="tablist"
+              aria-label="Categorias da nécessaire"
+              className="grid grid-cols-4 gap-1.5 lg:flex lg:flex-wrap lg:items-center lg:gap-2"
+            >
+              {CATEGORIES.map((cat, idx) => {
+                const isSelected = idx === activeIndex;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => switchCategory(idx)}
+                    className={cn(
+                      'shrink-0 rounded-full px-1.5 py-2 lg:px-4 lg:py-2.5 text-[10px] sm:text-[11px] lg:text-xs font-extrabold uppercase tracking-[0.04em] lg:tracking-[0.12em] transition-all duration-300 cursor-pointer min-h-[34px] lg:min-h-[40px] truncate',
+                      isSelected
+                        ? 'bg-[#4A1C2B] lg:bg-plum text-pearl shadow-sm lg:lumina-shadow'
+                        : 'bg-white/90 lg:bg-pearl/80 text-ink border border-white/80 lg:lumina-border-rose hover:bg-pearl'
+                    )}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Linha fina indicadora mobile */}
+            <div className="relative mt-1 h-[2px] w-full overflow-hidden rounded-full bg-ink/15 lg:hidden">
+              <div
+                className="h-full w-1/4 rounded-full bg-[#4A1C2B] transition-transform duration-300"
+                style={{ transform: `translateX(${activeIndex * 100}%)` }}
+              />
+            </div>
           </div>
         </div>
 
         {/* Palco dos produtos flutuantes + 12 partículas em profundidade + nécessaire */}
-        <div className="relative mt-6 h-[430px] w-full sm:h-[490px] lg:static lg:mt-0 lg:h-0">
+        <div className="relative mt-4 h-[350px] w-full sm:h-[420px] lg:static lg:mt-0 lg:h-0">
           {/* Partículas de fundo */}
           <div className="pointer-events-none absolute inset-0 z-[12] overflow-hidden" aria-hidden="true">
             {PARTICLES.map((p, idx) => {
@@ -780,6 +789,7 @@ export function NecessaireSection() {
                 onBlur={() => setHoveredProductId((curr) => (curr === product.id ? null : curr))}
                 className={cn(
                   'absolute z-20 will-change-transform',
+                  isHovered && 'z-40 lg:z-20',
                   spec.sizeClass,
                   spec.mobileClass,
                   spec.desktopClass
@@ -810,7 +820,12 @@ export function NecessaireSection() {
                   {/* Mini-card flutuante no hover/toque */}
                   <div
                     className={cn(
-                      'absolute left-1/2 -bottom-3 z-30 w-[216px] -translate-x-1/2 translate-y-2 rounded-2xl bg-pearl/95 p-2.5 backdrop-blur-md lumina-shadow-lg lumina-border-rose transition-all duration-250',
+                      'absolute -bottom-3 z-30 w-[204px] sm:w-[216px] translate-y-2 rounded-2xl bg-pearl/95 p-2.5 backdrop-blur-md lumina-shadow-lg lumina-border-rose transition-all duration-250 lg:left-1/2 lg:right-auto lg:-translate-x-1/2',
+                      idx === 0
+                        ? 'left-0 translate-x-0'
+                        : idx === categoryProducts.length - 1
+                          ? 'right-0 left-auto translate-x-0'
+                          : 'left-1/2 -translate-x-1/2',
                       isHovered
                         ? 'opacity-100 translate-y-0 pointer-events-auto'
                         : 'opacity-0 pointer-events-none'
@@ -914,7 +929,7 @@ export function NecessaireSection() {
             onClick={handleBagClick}
             aria-label="Agite a nécessaire LUMINÁ"
             title="Clique na nécessaire ✨"
-            className="group absolute bottom-0 left-1/2 z-10 w-[250px] -translate-x-1/2 cursor-pointer select-none sm:w-[290px] lg:left-auto lg:right-[5%] lg:w-[340px] lg:translate-x-0 focus:outline-none"
+            className="group absolute bottom-0 left-1/2 z-10 w-[265px] -translate-x-1/2 cursor-pointer select-none sm:w-[290px] lg:left-auto lg:right-[5%] lg:w-[340px] lg:translate-x-0 focus:outline-none"
           >
             <span
               ref={mouthRef}
@@ -922,11 +937,11 @@ export function NecessaireSection() {
               className="pointer-events-none absolute left-1/2 top-[22%] h-3 w-3 -translate-x-1/2"
             />
 
-            <div className="relative h-[185px] w-full sm:h-[205px] lg:h-[225px]">
+            <div className="relative h-[158px] w-full sm:h-[195px] lg:h-[225px]">
               {/* Aba / tampa aberta separada */}
               <div
                 ref={lidRef}
-                className="absolute left-[6%] right-[6%] top-0 z-0 h-[82px] origin-bottom-left"
+                className="absolute left-[6%] right-[6%] top-0 z-0 h-[64px] origin-bottom-left sm:h-[78px] lg:h-[82px]"
               >
                 <svg viewBox="0 0 300 90" className="h-full w-full overflow-visible">
                   <defs>
@@ -950,7 +965,7 @@ export function NecessaireSection() {
               </div>
 
               {/* Corpo da nécessaire rosa blush matelassê */}
-              <div className="relative z-10 mt-[48px] h-[140px] w-full sm:h-[156px] lg:h-[172px]">
+              <div className="relative z-10 mt-[34px] h-[124px] w-full sm:mt-[44px] sm:h-[152px] lg:mt-[48px] lg:h-[172px]">
                 <svg
                   viewBox="0 0 340 175"
                   className="h-full w-full drop-shadow-[0_24px_38px_rgba(74,37,48,0.22)]"
@@ -1054,7 +1069,7 @@ export function NecessaireSection() {
         </div>
 
         {/* Resumo do kit + Rodapé discreto da seção */}
-        <div className="relative z-20 mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:mt-14">
+        <div className="relative z-20 mt-3 mb-1 lg:mb-0 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:mt-14">
           {(() => {
             const availableKit = categoryProducts.filter((p) => p.stock > 0);
             const kitTotal = availableKit.reduce(
@@ -1068,18 +1083,18 @@ export function NecessaireSection() {
             const kitSavings = Math.max(0, Number((kitOriginal - kitTotal).toFixed(2)));
             if (availableKit.length === 0) return null;
             return (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-pearl/88 px-3.5 py-2.5 backdrop-blur-md lumina-border-rose-soft">
+              <div className="flex w-full items-center justify-between gap-2 rounded-full border border-white/80 bg-white/92 px-3.5 py-2 shadow-[0_8px_24px_rgba(74,28,43,0.08)] backdrop-blur-md lg:w-auto lg:flex-wrap lg:gap-x-3 lg:gap-y-2 lg:rounded-2xl lg:border-0 lg:bg-pearl/88 lg:py-2.5 lg:shadow-none lg:lumina-border-rose-soft">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 lg:gap-x-2 gap-y-0.5">
+                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-ink-soft whitespace-nowrap">
                       Kit {activeCat.label}:
                     </span>
                     {kitSavings > 0 && (
-                      <span className="text-[11px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
+                      <span className="text-[10px] sm:text-[11px] font-semibold text-ink-soft/75 line-through whitespace-nowrap tabular-nums shrink-0">
                         {formatBRL(kitOriginal)}
                       </span>
                     )}
-                    <span className="text-sm font-extrabold text-plum whitespace-nowrap tabular-nums shrink-0">
+                    <span className="text-[13px] sm:text-sm font-extrabold text-[#4A1C2B] lg:text-plum whitespace-nowrap tabular-nums shrink-0">
                       {formatBRL(kitTotal)}
                     </span>
                   </div>
@@ -1089,6 +1104,7 @@ export function NecessaireSection() {
                     </p>
                   )}
                 </div>
+                <span className="h-5 w-px shrink-0 bg-ink/12 lg:hidden" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => {
@@ -1100,16 +1116,16 @@ export function NecessaireSection() {
                       });
                     });
                   }}
-                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-plum px-4 text-[11px] font-extrabold uppercase tracking-wider text-pearl hover:bg-ink transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#4A1C2B] lg:bg-plum px-3 sm:px-4 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-pearl hover:bg-ink transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  Adicionar kit ({availableKit.length})
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0 lg:hidden" aria-hidden="true" />
+                  <span>Adicionar kit ({availableKit.length})</span>
                 </button>
               </div>
             );
           })()}
-          <span className="text-[11px] font-semibold text-ink-soft">
-            <span className="hidden sm:inline">Clique na nécessaire para agitar ✨</span>
-            <span className="sm:hidden">Toque nos produtos para ver preços.</span>
+          <span className="hidden lg:inline text-[11px] font-semibold text-ink-soft">
+            Clique na nécessaire para agitar ✨
           </span>
         </div>
       </div>
